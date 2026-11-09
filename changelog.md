@@ -64,6 +64,9 @@
   `*(...)` or `+(...)` extglob is expanded, so it matches the same
   strings as its expansion. Before, `file-!({1..100}).txt` did not
   match `file-5.txt`, and `*({1..100})` matched `510`.
+- Fix: `unescape()` without `windowsPathsNoEscape` removes each of
+  two or more adjacent bracket escapes. Before, `unescape('[a][b]')`
+  returned `a[b]`, not `ab`.
 
 ## 10.2
 
