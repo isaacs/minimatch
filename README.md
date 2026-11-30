@@ -31,6 +31,15 @@ recursive backtracking.
 
 ## Important Security Consideration!
 
+> [!NOTE]
+> The following **only** applies to v11 and higher of this
+> library. Earlier versions are only supported with a commercial
+> contract, paid in advance per release.
+>
+> Please be prepared to make arrangements for this service if you
+> ask for backports of security fixes or other improvements.
+> There will be no exceptions.
+
 Though this library is _not_ vulnerable to ReDOS, _any_ library
 that performs pattern matching based on arbitrary input will
 potentially have edge cases where it performs suboptimally.
@@ -43,8 +52,8 @@ To be extremely clear:
 > extant glob matcher in JavaScript, you may be pwned.**
 
 The pattern matching library that Minimatch uses in v11 and above
-will not be backported to earlier versions. It is a much too deep
-of a change to do so.
+cannot be backported to earlier versions. It is a much too deep
+of a change to do so in a way that is not SemVer major.
 
 ## Usage
 
