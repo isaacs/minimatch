@@ -2,7 +2,8 @@
 
 import { expand } from 'brace-expansion'
 import { assert, cleanup, mockImport, test } from 'ubqtest'
-import { filter, minimatch } from '../dist/esm/index.js'
+import { filter, minimatch, Minimatch } from '../dist/esm/index.js'
+import type { MinimatchOptions } from '../dist/esm/index.js'
 
 test('the same pattern with other options', () => {
   assert.equal(minimatch('.x', '*'), false)
@@ -200,6 +201,50 @@ test('inherited options are used, the same as Minimatch', () => {
     false,
   )
   assert.equal(minimatch('.inherited', pattern, { dot: true }), true)
+})
+
+// GHSA-3924-r96c-gp9w: a `__proto__` key has no weight in the cache
+// key, so it must not set options on the cached object.
+test('an own __proto__ key in the options sets no options', () => {
+  const pattern = 'own-proto-key'
+  const file = pattern.toUpperCase()
+  const options = JSON.parse('{"__proto__":{"nocase":true}}')
+  assert.equal(new Minimatch(pattern, options).match(file), false)
+  assert.equal(minimatch(file, pattern, options), false)
+  assert.equal(minimatch(file, pattern), false)
+  assert.equal(minimatch(file, pattern, {}), false)
+})
+
+test('options on Object.prototype are used, the same as Minimatch', () => {
+  const proto = Object.prototype as { nocase?: boolean }
+  cleanup(() => {
+    delete proto.nocase
+  })
+  const nullProto = () => Object.create(null) as MinimatchOptions
+  const before = 'object-prototype-before'
+  const during = 'object-prototype-during'
+  const check = (pattern: string, nocase: boolean, msg: string) => {
+    const file = pattern.toUpperCase()
+    assert.equal(new Minimatch(pattern).match(file), nocase, msg)
+    assert.equal(minimatch(file, pattern), nocase, `${msg}, no options`)
+    assert.equal(minimatch(file, pattern, {}), nocase, `${msg}, {}`)
+    assert.equal(
+      minimatch(file, pattern, nullProto()),
+      false,
+      `${msg}, no prototype`,
+    )
+  }
+  check(before, false, 'before')
+  proto.nocase = true
+  check(before, true, 'during, pattern used before')
+  check(during, true, 'during, new pattern')
+  assert.equal(
+    minimatch(during.toUpperCase(), during, { nocase: false }),
+    false,
+  )
+  delete proto.nocase
+  check(before, false, 'after, pattern used before')
+  check(during, false, 'after, pattern used during')
 })
 
 test('the cached object keeps a copy of the options', () => {

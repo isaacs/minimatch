@@ -285,18 +285,24 @@ const optionsKey = (o: MinimatchOptions): number | string => {
   return wpe ? n + 12 : n
 }
 
-// A copy, so a later change to the options can not change it. Unlike
-// a spread, it keeps the inherited keys, which optionsKey() and the
-// Minimatch constructor also read.
-const copyOptions = (o?: MinimatchOptions) => {
-  const copy: Record<string, unknown> = {}
+// A copy, so a later change to the options can not change it. It has
+// the inherited keys as its own keys, and no prototype. So Minimatch
+// reads from it only the values that optionsKey() read, and a
+// `__proto__` key is a plain key.
+const copyOptions = (o: MinimatchOptions) => {
+  const copy = Object.create(null) as Record<string, unknown>
   // oxlint-disable-next-line guard-for-in
   for (const k in o) copy[k] = (o as Record<string, unknown>)[k]
   return copy as MinimatchOptions
 }
 
+// Used when there are no options, so that keys inherited from
+// Object.prototype are read the same as Minimatch reads them.
+const noOptions: MinimatchOptions = {}
+
 const cachedMinimatch = (pattern: string, options?: MinimatchOptions) => {
-  const key = options ? optionsKey(options) : 0
+  options ||= noOptions
+  const key = optionsKey(options)
   let mm = cache.get(key)?.get(pattern)
   if (mm) return mm
   mm =
