@@ -1,7 +1,8 @@
 // http://www.bashcookbook.com/bashinfo/source/bash-1.14.7/tests/glob-test
 //
-// TODO: Some of these tests do very bad things with backslashes, and will
-// most likely fail badly on windows.  They should probably be skipped.
+// Some of these tests do very bad things with backslashes, and will
+// fail badly on windows. Those cases set { skip: process.platform ===
+// 'win32' } in the pattern fixtures.
 
 import { any, assert, describe, test } from 'ubqtest'
 const globalBefore = Object.keys(global)
@@ -32,6 +33,9 @@ test('basic tests', function () {
       options = c[2] || {},
       f = c[3] || patterns.files,
       tapOpts = c[4] || {}
+
+    // These used to be tap assertion options. ubqtest does not honor them.
+    if (tapOpts.skip) return
 
     // options.debug = true
     var m = new mm.Minimatch(pattern, options)
