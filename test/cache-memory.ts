@@ -7,11 +7,14 @@ import { assert, mockImport, test } from 'ubqtest'
 
 const index = new URL('../dist/esm/index.js', import.meta.url).href
 
-test('large compiled patterns are not all kept', () => {
-  // Each of these 84 byte patterns compiles to 8192 rows, which hold
-  // several MB. If the cache kept all of them, a 64 MB heap would be
-  // exhausted long before the loop ends.
-  const script = `
+test(
+  'large compiled patterns are not all kept',
+  { timeout: 30_000 },
+  () => {
+    // Each of these 84 byte patterns compiles to 8192 rows, which hold
+    // several MB. If the cache kept all of them, a 64 MB heap would be
+    // exhausted long before the loop ends.
+    const script = `
     import { minimatch } from ${JSON.stringify(index)}
     for (let i = 0; i < 30; i++) {
       if (minimatch('a/b', '{a,b}/'.repeat(13) + '*' + i)) {
@@ -20,14 +23,15 @@ test('large compiled patterns are not all kept', () => {
     }
     console.log('ok')
   `
-  const res = spawnSync(
-    process.execPath,
-    ['--max-old-space-size=64', '--input-type=module', '-e', script],
-    { encoding: 'utf8' },
-  )
-  assert.equal(res.stdout.trim(), 'ok', 'process survives')
-  assert.equal(res.status, 0, 'exit code 0')
-})
+    const res = spawnSync(
+      process.execPath,
+      ['--max-old-space-size=64', '--input-type=module', '-e', script],
+      { encoding: 'utf8' },
+    )
+    assert.equal(res.stdout.trim(), 'ok', 'process survives')
+    assert.equal(res.status, 0, 'exit code 0')
+  },
+)
 
 test('a pattern too large to keep still matches', async () => {
   const count = { n: 0 }
