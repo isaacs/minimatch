@@ -10,6 +10,7 @@
 // With no args, test the build in ../dist. With more than one, show
 // them side by side. Each one runs in its own process. Run
 // gen-realistic-paths.mjs first to make the path list.
+// ubq: not measured: a benchmark script, run by hand
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -40,6 +41,13 @@ const patterns = [
   ['*.js', { matchBase: true }],
   ['node_modules/*/package.json'],
   ['src/**'],
+  // more than one section between `**`s, which the walk must place
+  ['**/node_modules/**/dist/**/*.js'],
+  ['**/node_modules/**/dist/**/commonjs/**/*.d.ts'],
+  // partial, as a walk tests a directory before it reads it
+  ['**/node_modules/**/dist/**/*.js', { partial: true }],
+  ['**/node_modules/**/dist/**/commonjs/**/*.d.ts', { partial: true }],
+  ['**/*/**/*/**/*/**/*.md', { partial: true }],
 ]
 
 const runOne = async entry => {
