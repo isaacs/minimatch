@@ -567,6 +567,12 @@ differences:
   with the `iu` flags. Bash uses the case functions of the C
   library for the current locale, so its results can change with
   the locale.
+- An empty path portion, such as the last one in `a/b/` or the
+  middle one in `a//b` with `preserveMultipleSlashes`, only
+  matches an empty pattern portion. So `a/b/` does not match
+  `a/b/?(x)`, `a/b/*(x)`, or `a/b/!(x)`, the same as it does not
+  match `a/b/*`. In Bash, each of those extglobs matches the
+  empty string.
 
 Note that `fnmatch(3)` in libc is an extremely naive string comparison
 matcher, which does not do anything special for slashes. This library is
