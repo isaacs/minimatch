@@ -476,6 +476,25 @@ separators in file paths for comparison.)
 
 Defaults to the value of `process.platform`.
 
+### braceExpandMax
+
+Max number of patterns that brace expansion can make from one
+pattern. Defaults to `100_000`.
+
+Expansions over this limit are dropped, with no error. Only the
+first `braceExpandMax` expansions are matched. So a path that
+only matches a dropped expansion does not match.
+
+That is, this is an intentional false negative, the same as
+`maxGlobstarRecursion`.
+
+At `optimizationLevel` 2 or higher, this also limits the patterns
+made when `**` is followed by `..`. Over the limit at that step,
+construction throws a `RangeError`.
+
+A value much higher than the default can use a lot of memory, or
+exceed the limits of the JavaScript engine and throw.
+
 ### maxGlobstarRecursion
 
 Max number of non-adjacent `**` patterns to recursively walk

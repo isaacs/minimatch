@@ -98,9 +98,16 @@ export interface MinimatchOptions {
   /**
    * max number of `{...}` patterns to expand. Default 100_000.
    *
+   * Expansions over this limit are dropped, with no error. Only the
+   * first `braceExpandMax` expansions are matched, so a path that
+   * only matches a dropped expansion does not match.
+   *
    * At `optimizationLevel` 2 or higher, this also limits the
-   * patterns made when `**` is followed by `..`. Over this limit,
-   * construction throws a RangeError.
+   * patterns made when `**` is followed by `..`. Over the limit at
+   * that step, construction throws a RangeError.
+   *
+   * A value much higher than the default can use a lot of memory,
+   * or exceed the limits of the JavaScript engine and throw.
    */
   braceExpandMax?: number
   /**
