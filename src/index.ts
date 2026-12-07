@@ -220,6 +220,10 @@ const booleanWeights = new Map<string, number>(
   >).map((k, i) => [k, 24 * 3 ** i]),
 )
 
+// JSON.stringify() only reads own keys, so the key is made from the
+// copy that Minimatch gets, which has the inherited keys as its own.
+const jsonKey = (o: MinimatchOptions) => JSON.stringify(copyOptions(o))
+
 // The cache key for a set of options. It is a number, unless an
 // option is set to a value that the number can not show, such as
 // normalize or an uncommon platform. Then it is a JSON string.
@@ -249,7 +253,7 @@ const optionsKey = (o: MinimatchOptions): number | string => {
         if (p === 'darwin') n += 3
         else if (p === 'win32') n += 6
         else if (p === 'linux') n += 9
-        else return JSON.stringify(o)
+        else return jsonKey(o)
         break
       }
 
@@ -265,16 +269,16 @@ const optionsKey = (o: MinimatchOptions): number | string => {
 
       case 'braceExpandMax':
         if (v !== undefined && v !== DEFAULT_BRACE_EXPAND_MAX) {
-          return JSON.stringify(o)
+          return jsonKey(o)
         }
         break
       case 'maxGlobstarRecursion':
         if (v !== undefined && v !== DEFAULT_GLOB_STAR_RECURSION_MAX) {
-          return JSON.stringify(o)
+          return jsonKey(o)
         }
         break
       case 'normalize':
-        if (v !== undefined) return JSON.stringify(o)
+        if (v !== undefined) return jsonKey(o)
         break
 
       default:

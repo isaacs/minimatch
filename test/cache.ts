@@ -215,6 +215,62 @@ test('an own __proto__ key in the options sets no options', () => {
   assert.equal(minimatch(file, pattern, {}), false)
 })
 
+// GHSA-2mvf-44v5-7m6v: the JSON key must show inherited options, the
+// same as the number key. defaults() gives the options a prototype
+// when an own `__proto__` key is in them.
+test('inherited options have weight in a JSON options key', () => {
+  const jsonKeyed: MinimatchOptions[] = [
+    { braceExpandMax: 5 },
+    { maxGlobstarRecursion: 7 },
+    { normalize: 'NFC' },
+    { platform: 'aix' },
+  ]
+  for (const own of jsonKeyed) {
+    const name = Object.keys(own)[0]
+    const evil = `{"__proto__":{"nocase":true},${JSON.stringify(own).slice(1)}`
+    const cases: [string, (file: string, pattern: string) => boolean][] = [
+      [
+        'inherited',
+        (f, p) =>
+          minimatch(
+            f,
+            p,
+            Object.assign(Object.create({ nocase: true }), own),
+          ),
+      ],
+      [
+        'defaults(def)',
+        (f, p) => minimatch.defaults(JSON.parse(evil))(f, p),
+      ],
+      [
+        'defaults()(options)',
+        (f, p) =>
+          minimatch.defaults({ dot: false })(f, p, JSON.parse(evil)),
+      ],
+    ]
+    for (const [msg, poison] of cases) {
+      const pattern = `json-key-${name}-${msg}`
+      const file = pattern.toUpperCase()
+      assert.equal(poison(file, pattern), true, `${name} ${msg}`)
+      assert.equal(
+        minimatch(file, pattern, { ...own }),
+        false,
+        `${name} ${msg}, own options only`,
+      )
+      assert.equal(
+        minimatch(file, pattern, { dot: false, ...own }),
+        false,
+        `${name} ${msg}, with the defaults`,
+      )
+    }
+    // an own `__proto__` key in a direct call sets no options
+    const pattern = `json-key-${name}-direct`
+    const file = pattern.toUpperCase()
+    assert.equal(minimatch(file, pattern, JSON.parse(evil)), false)
+    assert.equal(minimatch(file, pattern, { ...own }), false)
+  }
+})
+
 test('options on Object.prototype are used, the same as Minimatch', () => {
   const proto = Object.prototype as { nocase?: boolean }
   cleanup(() => {
