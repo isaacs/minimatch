@@ -6,6 +6,10 @@ import { unescape } from './unescape.js'
 
 const DEFAULT_BRACE_EXPAND_MAX = 100_000
 const DEFAULT_GLOB_STAR_RECURSION_MAX = 200
+// A limit option must be a finite number. Any other value, such as
+// null, NaN or Infinity, is the same as undefined.
+const limit = (v: unknown) =>
+  Number.isFinite(v) ? (v as number) : undefined
 // avoid the annoying deprecation flag lol
 const AWE_KEY = ('allowWindow' + 'sEscape') as keyof MinimatchOptions
 
@@ -108,6 +112,9 @@ export interface MinimatchOptions {
    *
    * A value much higher than the default can use a lot of memory,
    * or exceed the limits of the JavaScript engine and throw.
+   *
+   * Must be a finite number. Any other value, such as `null`, `NaN`
+   * or `Infinity`, is the same as `undefined`, and gives the default.
    */
   braceExpandMax?: number
   /**
@@ -115,6 +122,9 @@ export interface MinimatchOptions {
    *
    * The default of 200 is almost certainly high enough for most purposes,
    * and can handle absurdly excessive patterns.
+   *
+   * Must be a finite number. Any other value, such as `null`, `NaN`
+   * or `Infinity`, is the same as `undefined`, and gives the default.
    */
   maxGlobstarRecursion?: number
 }
@@ -229,7 +239,15 @@ const booleanWeights = new Map<string, number>(
 
 // JSON.stringify() only reads own keys, so the key is made from the
 // copy that Minimatch gets, which has the inherited keys as its own.
-const jsonKey = (o: MinimatchOptions) => JSON.stringify(copyOptions(o))
+// It writes NaN and Infinity as null, so those get a string with a
+// prefix. Each string gets a prefix too, so that it is not equal to
+// one of those.
+const jsonKey = (o: MinimatchOptions) =>
+  JSON.stringify(copyOptions(o), (_, v: unknown) =>
+    typeof v === 'string' ? 's' + v
+    : typeof v === 'number' && !Number.isFinite(v) ? 'n' + v
+    : v,
+  )
 
 // The cache key for a set of options. It is a number, unless an
 // option is set to a value that the number can not show, such as
@@ -274,13 +292,20 @@ const optionsKey = (o: MinimatchOptions): number | string => {
           : 2
         break
 
+      // the same test as Minimatch: only a finite number is a limit
       case 'braceExpandMax':
-        if (v !== undefined && v !== DEFAULT_BRACE_EXPAND_MAX) {
+        if (
+          (limit(v) ?? DEFAULT_BRACE_EXPAND_MAX) !==
+          DEFAULT_BRACE_EXPAND_MAX
+        ) {
           return jsonKey(o)
         }
         break
       case 'maxGlobstarRecursion':
-        if (v !== undefined && v !== DEFAULT_GLOB_STAR_RECURSION_MAX) {
+        if (
+          (limit(v) ?? DEFAULT_GLOB_STAR_RECURSION_MAX) !==
+          DEFAULT_GLOB_STAR_RECURSION_MAX
+        ) {
           return jsonKey(o)
         }
         break
@@ -461,7 +486,7 @@ export const braceExpand = (
   if (options.windowsPathsNoEscape || options[AWE_KEY] === false) {
     p = p.replace(/\[([{}])\]/g, '[\\$1]')
   }
-  return expand(p, { max: options.braceExpandMax })
+  return expand(p, { max: limit(options.braceExpandMax) })
 }
 minimatch.braceExpand = braceExpand
 
@@ -851,7 +876,8 @@ export class Minimatch {
     options = options || {}
     this.options = options
     this.maxGlobstarRecursion =
-      options.maxGlobstarRecursion ?? DEFAULT_GLOB_STAR_RECURSION_MAX
+      limit(options.maxGlobstarRecursion) ??
+      DEFAULT_GLOB_STAR_RECURSION_MAX
     this.pattern = pattern
     this.platform = options.platform || defaultPlatform
     this.isWindows = this.platform === 'win32'
@@ -1529,7 +1555,8 @@ export class Minimatch {
     // whole pattern. Throw if either gets too large. A partial split
     // would match some paths and not others, depending on which rows
     // the pass reached first.
-    const { braceExpandMax = DEFAULT_BRACE_EXPAND_MAX } = this.options
+    const braceExpandMax =
+      limit(this.options.braceExpandMax) ?? DEFAULT_BRACE_EXPAND_MAX
     let splitCells = 0
     const maxSplitCells = 1_000_000
     let didSomething = false

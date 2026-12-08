@@ -495,6 +495,9 @@ construction throws a `RangeError`.
 A value much higher than the default can use a lot of memory, or
 exceed the limits of the JavaScript engine and throw.
 
+Must be a finite number. Any other value, such as `null`, `NaN`
+or `Infinity`, is the same as `undefined`, and gives the default.
+
 ### maxGlobstarRecursion
 
 Max number of non-adjacent `**` patterns to recursively walk
@@ -502,6 +505,9 @@ down.
 
 The default of `200` is almost certainly high enough for most
 purposes, and can handle absurdly excessive patterns.
+
+Must be a finite number. Any other value, such as `null`, `NaN`
+or `Infinity`, is the same as `undefined`, and gives the default.
 
 If the limit is exceeded (which would require very excessively
 long patterns and paths containing lots of `**` patterns!), then

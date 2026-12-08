@@ -271,6 +271,65 @@ test('inherited options have weight in a JSON options key', () => {
   }
 })
 
+// GHSA-49wm-jrhm-7jr8: JSON.stringify() writes NaN and Infinity as
+// null, so these values had the same key in a JSON options key.
+test('a limit option that is not a finite number is the default', () => {
+  const depth = 202
+  const deepPattern = '**/a' + '/**/a'.repeat(depth - 1) + '/b'
+  const deep = 'a/'.repeat(depth) + 'b'
+  const many = '{a,b,c}-limit'
+  // an option that gives a JSON key
+  const json: MinimatchOptions = { normalize: 'NFC' }
+  const invalid = [
+    JSON.parse('1e999'),
+    JSON.parse('-1e999'),
+    NaN,
+    null,
+    '5',
+  ] as number[]
+  for (const base of [{}, json]) {
+    for (const v of invalid) {
+      const msg = `${String(v)} ${JSON.stringify(base)}`
+      const g = { ...base, maxGlobstarRecursion: v }
+      assert.equal(new Minimatch(deepPattern, g).match(deep), false, msg)
+      assert.equal(minimatch(deep, deepPattern, g), false, msg)
+      const b = { ...base, braceExpandMax: v }
+      assert.equal(new Minimatch(many, b).match('c-limit'), true, msg)
+      assert.equal(minimatch('c-limit', many, b), true, msg)
+      assert.deepEqual(minimatch.braceExpand(many, b), [
+        'a-limit',
+        'b-limit',
+        'c-limit',
+      ])
+    }
+    // finite limits still apply, and have their own keys
+    assert.equal(
+      minimatch(deep, deepPattern, { ...base, maxGlobstarRecursion: 300 }),
+      true,
+    )
+    assert.equal(
+      minimatch('c-limit', many, { ...base, braceExpandMax: 2 }),
+      false,
+    )
+    assert.equal(minimatch(deep, deepPattern, base), false)
+    assert.equal(minimatch('c-limit', many, base), true)
+  }
+})
+
+test('a JSON options key shows values that JSON writes as null', () => {
+  const pattern = 'json-key-not-finite'
+  const file = pattern.toUpperCase()
+  const json: MinimatchOptions = { normalize: 'NFC' }
+  const opt = (nocase: unknown) =>
+    ({ ...json, nocase }) as MinimatchOptions
+  for (const truthy of [Infinity, -Infinity, 'nNaN', 'sx']) {
+    assert.equal(minimatch(file, pattern, opt(truthy)), true)
+    for (const falsy of [null, NaN]) {
+      assert.equal(minimatch(file, pattern, opt(falsy)), false)
+    }
+  }
+})
+
 test('options on Object.prototype are used, the same as Minimatch', () => {
   const proto = Object.prototype as { nocase?: boolean }
   cleanup(() => {
