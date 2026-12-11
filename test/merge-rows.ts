@@ -5,6 +5,8 @@ import { minimatch, Minimatch } from '../src/index.js'
 // become one row, with the portions in @(...)
 const cases: [p: string, globParts: string[][]][] = [
   ['**/*.{js,ts}', [['**', '@(*.js|*.ts)']]],
+  // A closed class can still match a literal [ in a merged row.
+  ['{[[]*,*]}', [['@([[]*|*])']]],
   ['{a,b}*/{c,d}*', [['@(a*|b*)', '@(c*|d*)']]],
   [
     'x/{*.a,*.b}/{*.c,d}',
@@ -61,6 +63,14 @@ test('merged rows match the same paths', () => {
     )
   }
   assert.equal(minimatch('.x.js', '**/*.{js,ts}', { dot: true }), true)
+})
+
+test('a bracket in one brace alternative cannot close a class in another', () => {
+  const files = ['report[1].txt', 'summary [Q4].txt', 'reports.txt']
+  assert.deepEqual(minimatch.match(files, '{report[*,summary*]}.txt'), [
+    'report[1].txt',
+    'summary [Q4].txt',
+  ])
 })
 
 test('rows of different lengths are not merged', () => {
