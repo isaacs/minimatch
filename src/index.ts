@@ -630,11 +630,12 @@ const assertValidExtglobs = (pattern: string) => {
 // True if the portion pattern has the same meaning as an alternative
 // inside `@(...)`. It must not have a `|` or `)` that is not in a
 // closed extglob (those are literal at the top level), an extglob
-// that is not closed (the `)` of the `@(...)` would close it), or a
-// trailing `\` (it would escape the next `|`). A pattern that is
-// only an empty extglob, such as `?()`, is literal on its own, but
-// not in `@(...)`. Posix classes such as `[:alpha:]` can hide a `]`
-// from classEnd, so patterns with them are not merged.
+// that is not closed (the `)` of the `@(...)` would close it), a
+// trailing `\` (it would escape the next `|`), or a `[` that is not
+// closed (a `]` in a later alternative could close it). A pattern
+// that is only an empty extglob, such as `?()`, is literal on its
+// own, but not in `@(...)`. Posix classes such as `[:alpha:]` can
+// hide a `]` from classEnd, so patterns with them are not merged.
 const extSafe = (pattern: string) => {
   if (/^[?*+@]\(\)$/.test(pattern) || pattern.includes('[:')) return false
   let depth = 0
