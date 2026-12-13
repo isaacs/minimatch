@@ -8,6 +8,8 @@ import type { MinimatchOptions } from './index.js'
  * a magic character wrapped in a character class can only be satisfied by
  * that exact character.  In this mode, `\` is _not_ escaped, because it is
  * not interpreted as a magic character, but instead as a path separator.
+ * The legacy `allowWindowsEscape: false` option means the same thing,
+ * as it does when matching.
  *
  * If the {@link MinimatchOptions.magicalBraces} option is used,
  * then braces (`{` and `}`) will be escaped.
@@ -19,10 +21,15 @@ import type { MinimatchOptions } from './index.js'
 export const escape = (
   s: string,
   {
-    windowsPathsNoEscape = false,
+    windowsPathsNoEscape: wpne = false,
+    allowWindowsEscape,
     magicalBraces = false,
-  }: Pick<MinimatchOptions, 'windowsPathsNoEscape' | 'magicalBraces'> = {},
+  }: Pick<
+    MinimatchOptions,
+    'windowsPathsNoEscape' | 'allowWindowsEscape' | 'magicalBraces'
+  > = {},
 ) => {
+  const windowsPathsNoEscape = wpne || allowWindowsEscape === false
   // don't need to escape +@! because we escape the parens
   // that make those magic, and escaping ! as [!] isn't valid,
   // because [!]] is a valid glob class meaning not ']'.

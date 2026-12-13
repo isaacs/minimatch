@@ -67,6 +67,10 @@
 - Fix: `unescape()` without `windowsPathsNoEscape` removes each of
   two or more adjacent bracket escapes. Before, `unescape('[a][b]')`
   returned `a[b]`, not `ab`.
+- Fix: `escape()` and `unescape()` honor `allowWindowsEscape: false`
+  the same as `windowsPathsNoEscape`, as matching does. Before,
+  `escape('a*b', { allowWindowsEscape: false })` returned `'a\\*b'`,
+  which does not match the literal `a*b` in that mode.
 
 ## 10.2
 

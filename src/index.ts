@@ -417,7 +417,7 @@ export const defaults = (def: MinimatchOptions): typeof minimatch => {
       s: string,
       options: Pick<
         MinimatchOptions,
-        'windowsPathsNoEscape' | 'magicalBraces'
+        'windowsPathsNoEscape' | 'allowWindowsEscape' | 'magicalBraces'
       > = {},
     ) => orig.unescape(s, ext(def, options)),
 
@@ -425,7 +425,7 @@ export const defaults = (def: MinimatchOptions): typeof minimatch => {
       s: string,
       options: Pick<
         MinimatchOptions,
-        'windowsPathsNoEscape' | 'magicalBraces'
+        'windowsPathsNoEscape' | 'allowWindowsEscape' | 'magicalBraces'
       > = {},
     ) => orig.escape(s, ext(def, options)),
 
