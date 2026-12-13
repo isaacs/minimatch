@@ -106,6 +106,10 @@ export interface MinimatchOptions {
    * first `braceExpandMax` expansions are matched, so a path that
    * only matches a dropped expansion does not match.
    *
+   * A numeric range matched in one row, such as `file{0..99}`,
+   * counts once toward this limit. Calling `braceExpand()` directly
+   * counts each expanded string separately.
+   *
    * At `optimizationLevel` 2 or higher, this also limits the
    * patterns made when `**` is followed by `..`. Over the limit at
    * that step, construction throws a RangeError.

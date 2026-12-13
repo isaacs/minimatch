@@ -163,9 +163,11 @@ const mm = new Minimatch(pattern, options)
   (that is, it's something like `"foo"` rather than `fo*o?`), then it
   will be left as a string rather than converted to a `Matcher`.
 
-  A numeric range of 100 or more values, such as `{0..999}`, is
-  not expanded. It stays in one row, and the `Matcher` for its
-  portion tests for a number in the range.
+  A numeric range of 100 or more values, such as `{0..999}`, can
+  stay in one row. The `Matcher` for its portion tests for a number
+  in the range. Ranges with a step, such as `{0..999..2}`, and
+  ranges inside the extglobs `!(...)`, `*(...)`, and `+(...)` are
+  expanded.
 
 - `negate` True if the pattern is negated.
 - `comment` True if the pattern is a comment.
@@ -335,13 +337,13 @@ is returned if there are no matches.
 
 ### magicalBraces
 
-This only affects the results of the `Minimatch.hasMagic` method.
+Count multiple rows of brace expansions as magic in
+`Minimatch.hasMagic()`. For example, `a{b,c}d` expands to two
+literal strings, so `hasMagic()` returns `false` by default and
+`true` with this option.
 
-If the pattern contains brace expansions, such as `a{b,c}d`, but
-no other magic characters, then the `Minimatch.hasMagic()` method
-will return `false` by default. When this option set, it will
-return `true` for brace expansion as well as other magic glob
-characters.
+A numeric range that stays in one row, such as `file{0..99}`,
+uses a `Matcher`, so `hasMagic()` returns `true` either way.
 
 ### matchBase
 
@@ -487,6 +489,12 @@ only matches a dropped expansion does not match.
 
 That is, this is an intentional false negative, the same as
 `maxGlobstarRecursion`.
+
+A numeric range matched in one row only counts once toward this
+limit. For example, with `braceExpandMax: 5`, `file{0..98}` expands
+to `file0` through `file4`. At 100 values, `file{0..99}` uses one
+row and still matches `file99`. Calling `minimatch.braceExpand()`
+directly returns only the first five strings in both cases.
 
 At `optimizationLevel` 2 or higher, this also limits the patterns
 made when `**` is followed by `..`. Over the limit at that step,
