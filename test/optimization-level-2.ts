@@ -87,3 +87,14 @@ describe('explicit pattern coalescing and optimization', () => {
     })
   }
 })
+
+test('* does not cover a . or .. row, even with dot', () => {
+  for (const [p, f] of [
+    ['{.,*}/a', './a'],
+    ['{..,*}/a', '../a'],
+  ] as const) {
+    const m = new Minimatch(p, { dot: true, optimizationLevel })
+    assert.equal(m.set.length, 2, p)
+    assert.equal(m.match(f), true, p)
+  }
+})
