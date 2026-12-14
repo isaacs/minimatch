@@ -2215,17 +2215,25 @@ export class Minimatch {
       rangeMark && pattern.includes(rangeMark) ?
         undefined
       : literal(pattern, noext)
+    const norm = lit !== undefined ? this.#norm(lit) : undefined
+    // without dot, a leading character class can not match a leading `.`;
+    // `.` and `..` only match literal dots, even with dot:true.
+    const classDot =
+      norm !== undefined &&
+      ((!dot && pattern.startsWith('[') && norm.startsWith('.')) ||
+        (isDots(norm) && pattern.includes('[')))
     // in nocase mode, a literal with cased chars still needs a
     // Matcher, unless nocaseMagicOnly is set.
     if (
-      lit !== undefined &&
+      norm !== undefined &&
+      !classDot &&
       !(
         nocase &&
         !nocaseMagicOnly &&
         pattern.toUpperCase() !== pattern.toLowerCase()
       )
     ) {
-      return this.#norm(lit)
+      return norm
     }
 
     if (this.#pending) return PENDING
