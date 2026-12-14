@@ -560,7 +560,8 @@ const classEnd = (pattern: string, start: number) => {
 // a pattern that is in fact literal (eg, `[]`), but never the
 // reverse, so a string result is always safe to compare directly.
 const literal = (pattern: string, noext: boolean): string | undefined => {
-  if (!noext && (pattern === '+()' || pattern === '@()')) return pattern
+  // a pattern that is only an empty extglob, such as `?()`, is literal
+  if (!noext && /^[?*+@]\(\)$/.test(pattern)) return pattern
   let lit = ''
   for (let i = 0; i < pattern.length; i++) {
     const c = pattern.charAt(i)
