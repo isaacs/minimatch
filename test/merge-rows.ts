@@ -104,3 +104,11 @@ test('merging is not quadratic in the pattern length', () => {
     assert.equal(mm.set.length, mm.globParts.length)
   }
 })
+
+test('rows are not merged if the merged portion would be too long', () => {
+  const mm = new Minimatch('{1..9}{1..9}{1..9}{1..9}{1..9}*')
+  assert.equal(mm.set.length, mm.globParts.length)
+  assert(mm.match('12345'))
+  assert(mm.match('98765x'))
+  assert(!mm.match('1234'))
+})

@@ -1,6 +1,9 @@
 import { expand } from 'brace-expansion'
 import { Matcher, type Form } from '@isaacs/nonrecursive-glob-match'
-import { assertValidPattern } from './assert-valid-pattern.js'
+import {
+  assertValidPattern,
+  MAX_PATTERN_LENGTH,
+} from './assert-valid-pattern.js'
 import { escape } from './escape.js'
 import { unescape } from './unescape.js'
 
@@ -1134,8 +1137,14 @@ export class Minimatch {
           const alts = g.map(i => this.globParts[i]![k]!)
           const glob = `@(${alts.join('|')})`
           // merging is only an optimization, so leave the rows as they
-          // are if the merged portion would have too many extglobs
-          if (extglobCount(glob) > MAX_EXTGLOBS) continue
+          // are if the merged portion would be too long or have too
+          // many extglobs
+          if (
+            glob.length > MAX_PATTERN_LENGTH ||
+            extglobCount(glob) > MAX_EXTGLOBS
+          ) {
+            continue
+          }
           this.globParts[first]![k] = glob
           this.set[first]![k] = this.parse(glob) as Matcher
           for (const i of rest) drop.add(i)
