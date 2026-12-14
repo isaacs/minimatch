@@ -32,6 +32,9 @@ test('level 2 resolves the parts', () => {
   assert.equal(minimatch('./', '*', { ...o, dot: true }), false)
   // a path that resolves to nothing
   assert.equal(minimatch('x/..', '*', o), false)
+  // in a path, ** is a directory name, so .. removes it
+  assert.equal(minimatch('a/**/..', 'a', o), true)
+  assert.equal(minimatch('a/**/../b', 'a/b', o), true)
   // the leading portions of a UNC path are kept
   const win = { ...o, platform: 'win32' } as const
   assert.equal(minimatch('//host/share/x', '//host/share/*', win), true)
