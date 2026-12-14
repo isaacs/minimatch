@@ -84,6 +84,10 @@ const cases: Case[] = [
   ['//h/s/../H', '//h/S', false, { optimizationLevel: 2 }],
   ['//h/x/../S', '//H/s', false, { optimizationLevel: 2 }],
   ['//h/s/x/../y', '//H/S/y', true, { optimizationLevel: 2 }],
+  // the . of a //./ device path is not removed to make a UNC host
+  ['//./share/x', '//share/*', false, { optimizationLevel: 2 }],
+  ['//share/x', '//./share/*', false, { optimizationLevel: 2 }],
+  ['//./share/x', '//./share/*', true, { optimizationLevel: 2 }],
 
   // long UNC paths, //?/UNC/host/share, are the same root
   ['//?/UNC/host/share/x', '//host/share/*', true],
