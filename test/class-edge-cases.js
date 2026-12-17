@@ -42,3 +42,10 @@ test('class edge cases', () => {
   // console.log({ files, patterns, matches })
   assert.snapshot({ files, patterns, matches })
 })
+
+test('literal caret does not negate the class', () => {
+  for (const pattern of ['[z-a^]', '*[\\^]']) {
+    assert.equal(minimatch('^', pattern), true)
+    assert.equal(minimatch('b', pattern), false)
+  }
+})
