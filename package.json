@@ -33,7 +33,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
   "scripts": {
     "preversion": "npm test",
@@ -60,7 +61,7 @@
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2001",
     "rolldown": "^1.5.1",
-    "tshy": "^4.1.3",
+    "tshy": "^5.0.2",
     "typedoc": "^0.28.20",
     "ubqtest": "^1.0.0"
   },
