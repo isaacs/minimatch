@@ -33,6 +33,34 @@ test(
   },
 )
 
+// GHSA-x3pc-7mcg-p4r2: with optimizationLevel 2, each '**/..' doubles
+// the rows, but brace expansion makes only one pattern.
+test(
+  'large optimizationLevel 2 patterns are not all kept',
+  { timeout: 30_000 },
+  () => {
+    // Each of these 124 byte patterns compiles to 4096 rows, which hold
+    // about 12 MB.
+    const script = `
+    import { minimatch } from ${JSON.stringify(index)}
+    const o = { optimizationLevel: 2 }
+    for (let i = 0; i < 30; i++) {
+      if (minimatch('q', 'a/**/../b/'.repeat(12) + 'x/y' + i, o)) {
+        throw new Error('should not match')
+      }
+    }
+    console.log('ok')
+  `
+    const res = spawnSync(
+      process.execPath,
+      ['--max-old-space-size=128', '--input-type=module', '-e', script],
+      { encoding: 'utf8' },
+    )
+    assert.equal(res.stdout.trim(), 'ok', 'process survives')
+    assert.equal(res.status, 0, 'exit code 0')
+  },
+)
+
 test('a pattern too large to keep still matches', async () => {
   const count = { n: 0 }
   const { minimatch, filter }: typeof import('../dist/esm/index.js') =
