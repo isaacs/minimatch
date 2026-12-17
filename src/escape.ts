@@ -28,12 +28,13 @@ export const escape = (
   // because [!]] is a valid glob class meaning not ']'.
   // However, at the start of the pattern, '!' negates the pattern and
   // '#' makes it a comment, so the first character is handled below.
-  const e =
-    magicalBraces ?
-      windowsPathsNoEscape ? s.replace(/[?*()[\]{}]/g, '[$&]')
+  const e = magicalBraces
+    ? windowsPathsNoEscape
+      ? s.replace(/[?*()[\]{}]/g, '[$&]')
       : s.replace(/[?*()[\]\\{}]/g, '\\$&')
-    : windowsPathsNoEscape ? s.replace(/[?*()[\]]/g, '[$&]')
-    : s.replace(/[?*()[\]\\]/g, '\\$&')
+    : windowsPathsNoEscape
+      ? s.replace(/[?*()[\]]/g, '[$&]')
+      : s.replace(/[?*()[\]\\]/g, '\\$&')
   const c = e.charAt(0)
   if (c === '#') {
     return (windowsPathsNoEscape ? '[#]' : '\\#') + e.slice(1)

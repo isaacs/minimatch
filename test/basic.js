@@ -9,9 +9,8 @@ const globalBefore = Object.keys(global)
 import { GLOBSTAR, minimatch } from '../dist/esm/index.js'
 import patterns from './patterns.js'
 
-const mm =
-  process.env._MINIMATCH_TEST_OPTIMIZATION_LEVEL ?
-    minimatch.defaults({
+const mm = process.env._MINIMATCH_TEST_OPTIMIZATION_LEVEL
+  ? minimatch.defaults({
       optimizationLevel: +process.env._MINIMATCH_TEST_OPTIMIZATION_LEVEL,
     })
   : minimatch

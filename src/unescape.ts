@@ -37,14 +37,14 @@ export const unescape = (
   // consuming the character before a bracket (which may close the
   // previous escape).
   if (magicalBraces) {
-    return windowsPathsNoEscape ?
-        s.replace(/\[([^/\\])\]/g, '$1')
+    return windowsPathsNoEscape
+      ? s.replace(/\[([^/\\])\]/g, '$1')
       : s
           .replace(/\\.|\[([^/\\])\]/g, (match, value) => value ?? match)
           .replace(/\\([^/])/g, '$1')
   }
-  return windowsPathsNoEscape ?
-      s.replace(/\[([^/\\{}])\]/g, '$1')
+  return windowsPathsNoEscape
+    ? s.replace(/\[([^/\\{}])\]/g, '$1')
     : s
         .replace(/\\.|\[([^/\\{}])\]/g, (match, value) => value ?? match)
         .replace(/\\([^/{}])/g, '$1')

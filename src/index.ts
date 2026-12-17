@@ -206,16 +206,13 @@ type OtherOption =
 // optionsKey() too.
 const allOptionsKeyed: [
   Exclude<keyof MinimatchOptions, BooleanOption | OtherOption>,
-] extends [never] ?
-  true
-: never = true
+] extends [never]
+  ? true
+  : never = true
 void allOptionsKeyed
 
 // 0, 1 or 2 for undefined, falsy or truthy.
-const tri = (v: unknown) =>
-  v === undefined ? 0
-  : v ? 2
-  : 1
+const tri = (v: unknown) => (v === undefined ? 0 : v ? 2 : 1)
 
 // The weight of each boolean option's base-3 digit in the key. The
 // weights below 24 are for optimizationLevel (1), platform (3) and
@@ -251,9 +248,11 @@ const booleanWeights = new Map<string, number>(
 // one of those.
 const jsonKey = (o: MinimatchOptions) =>
   JSON.stringify(copyOptions(o), (_, v: unknown) =>
-    typeof v === 'string' ? 's' + v
-    : typeof v === 'number' && !Number.isFinite(v) ? 'n' + v
-    : v,
+    typeof v === 'string'
+      ? 's' + v
+      : typeof v === 'number' && !Number.isFinite(v)
+        ? 'n' + v
+        : v,
   )
 
 // The cache key for a set of options. It is a number, unless an
@@ -293,10 +292,7 @@ const optionsKey = (o: MinimatchOptions): number | string => {
         // The same tests as Minimatch: 1 when undefined, then >= 2,
         // >= 1, or else 0. The default level 1 adds 0.
         if (v === undefined) break
-        n +=
-          (v as number) >= 2 ? 1
-          : (v as number) >= 1 ? 0
-          : 2
+        n += (v as number) >= 2 ? 1 : (v as number) >= 1 ? 0 : 2
         break
 
       // the same test as Minimatch: only a finite number is a limit
@@ -372,10 +368,11 @@ const cachedMinimatch = (pattern: string, options?: MinimatchOptions) => {
 }
 
 const defaultPlatform: Platform = (
-  typeof process === 'object' && process ?
-    process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform
-    // ubq: not measured: tests always run where process exists
-  : 'posix') as Platform
+  typeof process === 'object' && process
+    ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform
+    : // ubq: not measured: tests always run where process exists
+      'posix'
+) as Platform
 
 export type Sep = '\\' | '/'
 
@@ -719,9 +716,11 @@ const endIndex = (
   prev: string | undefined,
   prevStart: number,
 ) =>
-  portionMatch(p, last) ? lastStart
-  : prev !== undefined && portionMatch(p, prev) ? prevStart
-  : -1
+  portionMatch(p, last)
+    ? lastStart
+    : prev !== undefined && portionMatch(p, prev)
+      ? prevStart
+      : -1
 
 const isDots = (p: string) => p === '.' || p === '..'
 
@@ -738,22 +737,17 @@ const isLongUNC = (p: ParseReturn | undefined) =>
 // `//?/UNC/host/share`. Otherwise -1. `//?/c:` is not one.
 const uncHost = (p: ParseReturn[]) => {
   if (p[0] !== '' || p[1] !== '') return -1
-  const h =
-    p[2] !== '?' ? 2
-    : isLongUNC(p[3]) ? 4
-    : -1
+  const h = p[2] !== '?' ? 2 : isLongUNC(p[3]) ? 4 : -1
   const host = p[h]
   const share = p[h + 1]
-  return (
-      h !== -1 &&
-        host !== undefined &&
-        host !== '' &&
-        host !== GLOBSTAR &&
-        share !== undefined &&
-        share !== '' &&
-        share !== GLOBSTAR
-    ) ?
-      h
+  return h !== -1 &&
+    host !== undefined &&
+    host !== '' &&
+    host !== GLOBSTAR &&
+    share !== undefined &&
+    share !== '' &&
+    share !== GLOBSTAR
+    ? h
     : -1
 }
 
@@ -795,27 +789,21 @@ const dotPortion = (
 export type PathSeps = '/' | '\\' | 'both'
 
 const isSep = (c: number, sep: PathSeps) =>
-  sep === '/' ? c === 47
-  : sep === '\\' ? c === 92
-  : c === 47 || c === 92
+  sep === '/' ? c === 47 : sep === '\\' ? c === 92 : c === 47 || c === 92
 
 // the index of the first separator at or after `from`, or -1
 const nextSep = (f: string, from: number, sep: PathSeps) => {
   if (sep !== 'both') return f.indexOf(sep, from)
   const s = f.indexOf('/', from)
   const b = f.indexOf('\\', from)
-  return (
-    s === -1 ? b
-    : b === -1 ? s
-    : Math.min(s, b)
-  )
+  return s === -1 ? b : b === -1 ? s : Math.min(s, b)
 }
 
 // the index of the last separator at or before `from`, or -1
 const lastSep = (f: string, from: number, sep: PathSeps) =>
-  sep !== 'both' ?
-    f.lastIndexOf(sep, from)
-  : Math.max(f.lastIndexOf('/', from), f.lastIndexOf('\\', from))
+  sep !== 'both'
+    ? f.lastIndexOf(sep, from)
+    : Math.max(f.lastIndexOf('/', from), f.lastIndexOf('\\', from))
 
 /**
  * A pattern row split on its first and last `**`, from a start
@@ -904,9 +892,9 @@ export class Minimatch {
     this.partial = !!options.partial
     this.nocase = !!this.options.nocase
     this.windowsNoMagicRoot =
-      options.windowsNoMagicRoot !== undefined ?
-        options.windowsNoMagicRoot
-      : !!(this.isWindows && this.nocase)
+      options.windowsNoMagicRoot !== undefined
+        ? options.windowsNoMagicRoot
+        : !!(this.isWindows && this.nocase)
 
     this.globSet = []
     this.globParts = []
@@ -1317,9 +1305,11 @@ export class Minimatch {
   // that the path does not change when it is resolved.
   #canMatch(f: string): 'no' | 'yes' | 'maybe' {
     const sep: PathSeps =
-      !this.isWindows || !f.includes('\\') ? '/'
-      : f.includes('/') ? 'both'
-      : '\\'
+      !this.isWindows || !f.includes('\\')
+        ? '/'
+        : f.includes('/')
+          ? 'both'
+          : '\\'
     // the portions that f.split(/\/+/) would end with, and where they
     // start in f, found when a row needs them. `ends` is 0 until they
     // are found, then 1, or -1 if they can not be used.
@@ -1453,9 +1443,9 @@ export class Minimatch {
       let next = e + 1
       while (next < f.length && isSep(f.charCodeAt(next), sep)) next++
       const hit =
-        typeof x === 'string' ?
-          e - s === x.length && f.startsWith(x, s)
-        : e > s && x.testUnchecked(f.slice(s, e))
+        typeof x === 'string'
+          ? e - s === x.length && f.startsWith(x, s)
+          : e > s && x.testUnchecked(f.slice(s, e))
       if (hit && !dotPortion(f, next, f.length, dot, sep)) return 'yes'
       if (head || dotPortion(f, s, next, dot, sep)) return 'no'
       s = next
@@ -1467,13 +1457,11 @@ export class Minimatch {
   // settings
   #cachedSplit(f: string) {
     const last = lastSplit
-    return (
-        last?.f === f &&
-          last.isWindows === this.isWindows &&
-          last.preserveMultipleSlashes === this.preserveMultipleSlashes &&
-          last.normalize === this.#form
-      ) ?
-        last
+    return last?.f === f &&
+      last.isWindows === this.isWindows &&
+      last.preserveMultipleSlashes === this.preserveMultipleSlashes &&
+      last.normalize === this.#form
+      ? last
       : undefined
   }
 
@@ -1786,14 +1774,8 @@ export class Minimatch {
         typeof pattern[3] === 'string' &&
         /^[a-z]:$/i.test(pattern[3])
 
-      const fdi =
-        fileUNC ? 3
-        : fileDrive ? 0
-        : undefined
-      const pdi =
-        patternUNC ? 3
-        : patternDrive ? 0
-        : undefined
+      const fdi = fileUNC ? 3 : fileDrive ? 0 : undefined
+      const pdi = patternUNC ? 3 : patternDrive ? 0 : undefined
       if (typeof fdi === 'number' && typeof pdi === 'number') {
         const [fd, pd]: [string, string] = [
           file[fdi],
@@ -2219,9 +2201,9 @@ export class Minimatch {
     } = options
     const rangeMark = this.#rangeMark
     const lit =
-      rangeMark && pattern.includes(rangeMark) ?
-        undefined
-      : literal(pattern, noext)
+      rangeMark && pattern.includes(rangeMark)
+        ? undefined
+        : literal(pattern, noext)
     // in nocase mode, a literal with cased chars still needs a
     // Matcher, unless nocaseMagicOnly is set.
     if (
@@ -2304,9 +2286,8 @@ export class Minimatch {
     const ff = split.parts
     // the parts after level 2 resolves them, kept for the next pattern
     // that tests the same path
-    const resolved =
-      this.#level2 ?
-        (split.resolved ??= this.#levelTwoFileOptimize(ff))
+    const resolved = this.#level2
+      ? (split.resolved ??= this.#levelTwoFileOptimize(ff))
       : ff
 
     // just ONE of the pattern sets in this.set needs to match
@@ -2329,12 +2310,13 @@ export class Minimatch {
       const shape = partial ? undefined : this.#shapes[r]
       // level 2 does not change a path of one portion
       const hit =
-        shape === 'base' ?
-          portionMatch(pattern[0] as string | Matcher, filename)
-        : shape ? this.#matchShape(resolved, pattern, shape)
-        : options.matchBase && pattern.length === 1 ?
-          this.#matchRow([filename], [filename], pattern, partial)
-        : this.#matchRow(ff, resolved, pattern, partial)
+        shape === 'base'
+          ? portionMatch(pattern[0] as string | Matcher, filename)
+          : shape
+            ? this.#matchShape(resolved, pattern, shape)
+            : options.matchBase && pattern.length === 1
+              ? this.#matchRow([filename], [filename], pattern, partial)
+              : this.#matchRow(ff, resolved, pattern, partial)
       if (hit) {
         if (options.flipNegate) {
           return true
