@@ -88,7 +88,7 @@
   "type": "module",
   "module": "./dist/esm/index.min.js",
   "dependencies": {
-    "@isaacs/nonrecursive-glob-match": "^1.1.4",
+    "@isaacs/nonrecursive-glob-match": "^1.1.7",
     "brace-expansion": "^5.0.12"
   },
   "ubq": {
