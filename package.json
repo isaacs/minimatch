@@ -57,7 +57,7 @@
     "@types/node": "^26.6.5",
     "mkdirp": "^3.0.1",
     "oxfmt": "^0.82.0",
-    "oxlint": "^1.90.0",
+    "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2001",
     "rolldown": "^1.5.1",
     "tshy": "^4.1.3",
