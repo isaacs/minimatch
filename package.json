@@ -55,14 +55,12 @@
     "node": "20 || >=22"
   },
   "devDependencies": {
+    "@isaacs/typedoc": "^1.0.3",
     "@types/node": "^26.6.5",
     "mkdirp": "^3.0.1",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.0.2001",
     "tshy": "^5.1.0",
-    "typedoc": "^0.28.20",
-    "typescript-7": "npm:typescript@^7.1.2",
     "ubqtest": "^1.0.0"
   },
   "funding": {
@@ -70,7 +68,6 @@
   },
   "license": "BlueOak-1.0.0",
   "tshy": {
-    "typescript": "typescript-7",
     "selfLink": false,
     "exports": {
       "./package.json": "./package.json",
