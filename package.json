@@ -39,7 +39,7 @@
   "scripts": {
     "preversion": "npm test",
     "postversion": "git push origin --follow-tags",
-    "build": "tshy && rolldown -c",
+    "build": "tshy",
     "prepare": "npm run build",
     "test": "ubq",
     "snap": "ubq --update",
@@ -60,8 +60,7 @@
     "oxfmt": "^0.82.0",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2001",
-    "rolldown": "^1.5.1",
-    "tshy": "^5.0.2",
+    "tshy": "^5.1.0",
     "typedoc": "^0.28.20",
     "typescript-7": "npm:typescript@^7.1.2",
     "ubqtest": "^1.0.0"
@@ -75,17 +74,10 @@
     "selfLink": false,
     "exports": {
       "./package.json": "./package.json",
-      "./raw": "./src/index.ts",
-      ".": {
-        "import": {
-          "types": "./dist/esm/index.d.ts",
-          "default": "./dist/esm/index.min.js"
-        },
-        "require": {
-          "types": "./dist/commonjs/index.d.ts",
-          "default": "./dist/commonjs/index.min.js"
-        }
-      }
+      "./raw": "./src/index.ts"
+    },
+    "bundle": {
+      ".": "./raw"
     }
   },
   "type": "module",
