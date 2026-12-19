@@ -1544,11 +1544,12 @@ export class Minimatch {
 
       // <pre>/<p>/../<rest> -> <pre>/<rest>
       // .. can not remove the root of a Windows path
+      // in a path, ** is a plain directory name, so .. removes it
       const root = this.#rootIndex(parts) + 1
       let dd: number = root
       while (-1 !== (dd = parts.indexOf('..', dd + 1))) {
         const p = parts[dd - 1]
-        if (p && p !== '.' && p !== '..' && p !== '**') {
+        if (p && p !== '.' && p !== '..') {
           didSomething = true
           parts.splice(dd - 1, 2)
           dd = Math.max(dd - 2, root)
