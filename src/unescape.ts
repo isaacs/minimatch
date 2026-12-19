@@ -5,6 +5,8 @@ import type { MinimatchOptions } from './index.js'
  *
  * If the {@link MinimatchOptions.windowsPathsNoEscape} option is used, then
  * square-bracket escapes are removed, but not backslash escapes.
+ * The legacy `allowWindowsEscape: false` option means the same thing,
+ * as it does when matching.
  *
  * For example, it will turn the string `'[*]'` into `*`, but it will not
  * turn `'\\*'` into `'*'`, because `\` is a path separator in
@@ -23,10 +25,15 @@ import type { MinimatchOptions } from './index.js'
 export const unescape = (
   s: string,
   {
-    windowsPathsNoEscape = false,
+    windowsPathsNoEscape: wpne = false,
+    allowWindowsEscape,
     magicalBraces = true,
-  }: Pick<MinimatchOptions, 'windowsPathsNoEscape' | 'magicalBraces'> = {},
+  }: Pick<
+    MinimatchOptions,
+    'windowsPathsNoEscape' | 'allowWindowsEscape' | 'magicalBraces'
+  > = {},
 ): string => {
+  const windowsPathsNoEscape = wpne || allowWindowsEscape === false
   // escape() writes a leading '!' as '@(!)' in windowsPathsNoEscape mode
   if (windowsPathsNoEscape && s.startsWith('@(!)')) {
     return (

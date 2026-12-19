@@ -107,6 +107,29 @@ function runTests(load) {
     assert.equal(minimatch('xa.js', p2, winBraces), false)
   })
 
+  test('allowWindowsEscape: false escapes like windowsPathsNoEscape', async () => {
+    const { minimatch, escape, unescape, defaults } = await load()
+    // allowWindowsEscape: false is the legacy spelling of
+    // windowsPathsNoEscape, so escape() must not write backslash
+    // escapes that matching would read as path separators.
+    for (const o of [
+      { allowWindowsEscape: false },
+      { allowWindowsEscape: false, magicalBraces: true },
+    ]) {
+      for (const s of ['a*b', '!a', '#a', 'a[b]', 'a?b']) {
+        const p = escape(s, o)
+        assert.equal(minimatch(s, p, o), true, JSON.stringify([s, p, o]))
+        assert.equal(unescape(p, o), s, JSON.stringify([s, p, o]))
+      }
+      // defaults() passes the option through to escape/unescape
+      const d = defaults(o)
+      assert.equal(minimatch('a*b', d.escape('a*b'), o), true)
+      assert.equal(d.unescape(d.escape('!a')), '!a')
+    }
+    // backslash is a separator in this mode, so unescape leaves it
+    assert.equal(unescape('a\\*b', { allowWindowsEscape: false }), 'a\\*b')
+  })
+
   test('private use characters do not defeat the fix', async () => {
     const { minimatch, escape, braceExpand } = await load()
     let pua = ''
