@@ -1488,6 +1488,17 @@ export class Minimatch {
     return lastSplit
   }
 
+  // On Windows, true for the `.` in a `//./` device path
+  #isDeviceDot(parts: string[], i: number) {
+    return (
+      this.isWindows &&
+      i === 2 &&
+      parts[i] === '.' &&
+      parts[0] === '' &&
+      parts[1] === ''
+    )
+  }
+
   // resolve `.` and `..` portions of a path, for level 2
   #levelTwoFileOptimize(file: string[]) {
     // work on a copy, so that the cached parts do not change
@@ -1502,6 +1513,9 @@ export class Minimatch {
           const p = parts[i]
           // don't squeeze out UNC patterns
           if (i === 1 && p === '' && parts[0] === '') continue
+          // keep the `.` of a Windows `//./` device path, so that it
+          // does not turn into a UNC `//host/share` root
+          if (this.#isDeviceDot(parts, i)) continue
           if (p === '.' || p === '') {
             didSomething = true
             parts.splice(i, 1)
@@ -1619,6 +1633,9 @@ export class Minimatch {
             const p = parts[i]
             // don't squeeze out UNC patterns
             if (i === 1 && p === '' && parts[0] === '') continue
+            // keep the `.` of a Windows `//./` device path, so that it
+            // does not turn into a UNC `//host/share` root
+            if (this.#isDeviceDot(parts, i)) continue
             if (p === '.' || p === '') {
               didSomething = true
               parts.splice(i, 1)
