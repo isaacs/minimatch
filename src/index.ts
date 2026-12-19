@@ -1694,7 +1694,14 @@ export class Minimatch {
         for (const i of s) {
           const p = parts[i]!
           if (p === '*') continue
-          if (!p || p === '**' || (!dot && p.startsWith('.'))) {
+          // `*` never matches `.` or `..`, even with `dot`
+          if (
+            !p ||
+            p === '**' ||
+            p === '.' ||
+            p === '..' ||
+            (!dot && p.startsWith('.'))
+          ) {
             ok = false
             break
           }
