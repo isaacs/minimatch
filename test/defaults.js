@@ -84,6 +84,34 @@ test('call defaults mm function', () => {
   assert.deepEqual(defmm.braceExpand('# {a,b}'), ['# a', '# b'])
 })
 
+test('defaults include inherited options', () => {
+  // inherited options are read by minimatch() itself, so defaults()
+  // must not drop them
+  const inheritedOnly = Object.create({ nocase: true })
+  assert.equal(mm('ABC', 'abc', inheritedOnly), true)
+  const defmm = mm.defaults(inheritedOnly)
+  assert.notEqual(defmm, mm)
+  assert.equal(defmm('ABC', 'abc'), true)
+  // an own option alongside an inherited one keeps both
+  const mixed = Object.create({ nocase: true })
+  mixed.dot = true
+  assert.equal(mm.defaults(mixed)('ABC', 'abc'), true)
+  // inherited options reach the other defaults() methods too
+  const wpne = mm.defaults(Object.create({ windowsPathsNoEscape: true }))
+  assert.equal(wpne.escape('a*b'), 'a[*]b')
+  const nobrace = mm.defaults(Object.create({ nobrace: true }))
+  assert.deepEqual(nobrace.braceExpand('{a,b}'), ['{a,b}'])
+  // an inherited option in the per-call options overrides the default
+  assert.equal(
+    mm.defaults({ nocase: false })(
+      'ABC',
+      'abc',
+      Object.create({ nocase: true }),
+    ),
+    true,
+  )
+})
+
 test('defaults applied to minimatch.escape()', () => {
   const { escape, unescape } = mm
   const { escape: escapew, unescape: unescapew } = mm.defaults({

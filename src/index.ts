@@ -401,11 +401,39 @@ export const filter = (pattern: string, options?: MinimatchOptions) => {
 }
 minimatch.filter = filter
 
-const ext = (a: MinimatchOptions, b: MinimatchOptions = {}) =>
-  Object.assign({}, a, b)
+// Merge two options objects, including inherited keys, the same way
+// minimatch() and new Minimatch() read them. Object.assign() would
+// drop inherited options, so defaults() lost them.
+const ext = (a: MinimatchOptions, b: MinimatchOptions = {}) => {
+  const copy: Record<string, unknown> = {}
+  for (const o of [a, b]) {
+    // oxlint-disable-next-line guard-for-in
+    for (const k in o) {
+      const v = (o as Record<string, unknown>)[k]
+      if (k === '__proto__') {
+        // the same as Object.assign() did before: an own __proto__
+        // key becomes the prototype, and its options are inherited
+        Object.assign(copy, { [k]: v })
+      } else {
+        copy[k] = v
+      }
+    }
+  }
+  return copy as MinimatchOptions
+}
 
 export const defaults = (def: MinimatchOptions): typeof minimatch => {
-  if (!def || typeof def !== 'object' || !Object.keys(def).length) {
+  // inherited keys count too, as they do everywhere else
+  let empty = true
+  if (def && typeof def === 'object') {
+    // oxlint-disable-next-line guard-for-in
+    for (const k in def) {
+      void k
+      empty = false
+      break
+    }
+  }
+  if (empty) {
     return minimatch
   }
 
