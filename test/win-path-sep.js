@@ -3,7 +3,7 @@ import { assert, env, mockImport, test } from 'ubqtest'
 test('path separator /', async () => {
   env({ __MINIMATCH_TESTING_PLATFORM__: 'posix' })
   const { minimatch: mm } = await mockImport(
-    () => import('../dist/esm/index.js'),
+    () => import('../src/index.js'),
     [],
   )
   assert.equal(mm('x/y/z', 'x/y/*/z'), false)
@@ -13,7 +13,7 @@ test('path separator /', async () => {
 test('path separator \\', async () => {
   env({ __MINIMATCH_TESTING_PLATFORM__: 'win32' })
   const { minimatch: mm } = await mockImport(
-    () => import('../dist/esm/index.js'),
+    () => import('../src/index.js'),
     [],
   )
   assert.equal(mm('x\\y\\z', 'x/y/*/z'), false)
@@ -23,7 +23,7 @@ test('path separator \\', async () => {
 test('override with options', async () => {
   env({ __MINIMATCH_TESTING_PLATFORM__: 'win32' })
   const { minimatch: mm } = await mockImport(
-    () => import('../dist/esm/index.js'),
+    () => import('../src/index.js'),
     [],
   )
 

@@ -1,5 +1,5 @@
 import { assert, test } from 'ubqtest'
-import { unescape, escape, Minimatch } from '../dist/esm/index.js'
+import { unescape, escape, Minimatch } from '../src/index.js'
 import patterns from './patterns.js'
 
 test('escape and unescape', () => {

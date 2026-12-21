@@ -1,5 +1,5 @@
 import { assert, test } from 'ubqtest'
-import { Minimatch } from '../dist/esm/index.js'
+import { Minimatch } from '../src/index.js'
 
 const nomagic = '../1/2/3'
 const yesmagic = '../x'

@@ -3,7 +3,7 @@
 // or take minutes to compile (residual of the 11.0.1 limit)
 
 import { assert, test } from 'ubqtest'
-import { Minimatch, minimatch } from '../dist/esm/index.js'
+import { Minimatch, minimatch } from '../src/index.js'
 
 test('many **/.. splits are rejected instead of truncated', () => {
   const p = Array(600).fill('**/../a/b').join('/') + '/z'

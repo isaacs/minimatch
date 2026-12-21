@@ -2,8 +2,8 @@
 
 import { expand } from 'brace-expansion'
 import { assert, cleanup, mockImport, test } from 'ubqtest'
-import { filter, minimatch, Minimatch } from '../dist/esm/index.js'
-import type { MinimatchOptions } from '../dist/esm/index.js'
+import { filter, minimatch, Minimatch } from '../src/index.js'
+import type { MinimatchOptions } from '../src/index.js'
 
 test('the same pattern with other options', () => {
   assert.equal(minimatch('.x', '*'), false)
@@ -26,8 +26,8 @@ test('a change to the options object after a match', () => {
 // number of expand() calls is the number of patterns compiled.
 const countCompiles = async () => {
   const count = { n: 0 }
-  const mm: typeof import('../dist/esm/index.js') = await mockImport(
-    () => import('../dist/esm/index.js'),
+  const mm: typeof import('../src/index.js') = await mockImport(
+    () => import('../src/index.js'),
     [
       [
         () => import('brace-expansion'),

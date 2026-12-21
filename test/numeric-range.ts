@@ -2,7 +2,7 @@
 // portion, rather than expanded into one pattern each
 
 import { assert, test } from 'ubqtest'
-import { braceExpand, Minimatch } from '../dist/esm/index.js'
+import { braceExpand, Minimatch } from '../src/index.js'
 
 // match a path against each pattern of the full expansion
 const expanded = (pattern: string, path: string) =>

@@ -1,5 +1,5 @@
 import { assert, test } from 'ubqtest'
-import { braceExpand, minimatch } from '../dist/esm/index.js'
+import { braceExpand, minimatch } from '../src/index.js'
 
 test('brace expansion', function () {
   // [ pattern, [expanded] ]

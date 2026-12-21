@@ -1,5 +1,5 @@
 import { assert, test } from 'ubqtest'
-import { escape, unescape } from '../dist/esm/index.js'
+import { escape, unescape } from '../src/index.js'
 
 test('default mode unescapes adjacent bracket escapes', () => {
   for (const magicalBraces of [false, true]) {

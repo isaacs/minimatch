@@ -1,5 +1,5 @@
 import { assert, test } from 'ubqtest'
-import { minimatch as mm } from '../dist/esm/index.js'
+import { minimatch as mm } from '../src/index.js'
 
 test('negative extglob is anchored', () => {
   const pattern = 'a/b/*/!(bar)/*'

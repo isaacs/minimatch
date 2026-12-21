@@ -6,7 +6,7 @@
 
 import { assert, test } from 'ubqtest'
 const globalBefore = Object.keys(global)
-import { minimatch as mm } from '../dist/esm/index.js'
+import { minimatch as mm } from '../src/index.js'
 import patterns from './patterns.js'
 
 test('basic tests', function () {

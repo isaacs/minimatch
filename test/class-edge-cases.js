@@ -1,5 +1,5 @@
 import { assert, test } from 'ubqtest'
-import { minimatch } from '../dist/esm/index.js'
+import { minimatch } from '../src/index.js'
 
 const files = ['a[]b', '[b-a]x', 'a]b', 'a[]]b', 'a[[]b']
 

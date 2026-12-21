@@ -2,7 +2,7 @@
 // too long comparing them to each other
 
 import { assert, test } from 'ubqtest'
-import { Minimatch } from '../dist/esm/index.js'
+import { Minimatch } from '../src/index.js'
 
 const optimizationLevel = 2
 

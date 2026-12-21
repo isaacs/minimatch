@@ -2,7 +2,7 @@
 process.env.__MINIMATCH_TESTING_PLATFORM__ = 'linux'
 
 import { assert, describe, env, mockImport, test } from 'ubqtest'
-import { braceExpand } from '../dist/esm/index.js'
+import { braceExpand } from '../src/index.js'
 
 const optimizationLevel = 2
 process.env._MINIMATCH_TEST_OPTIMIZATION_LEVEL = String(optimizationLevel)
@@ -16,7 +16,7 @@ describe('explicit pattern coalescing and optimization', () => {
   const load = async (platform: string) => {
     env({ __MINIMATCH_TESTING_PLATFORM__: platform })
     const { Minimatch } = await mockImport(
-      () => import('../dist/esm/index.js'),
+      () => import('../src/index.js'),
       [],
     )
     const m = new Minimatch('*', { optimizationLevel })

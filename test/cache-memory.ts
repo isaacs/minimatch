@@ -5,7 +5,25 @@ import { spawnSync } from 'node:child_process'
 import { expand } from 'brace-expansion'
 import { assert, mockImport, test } from 'ubqtest'
 
-const index = new URL('../dist/esm/index.js', import.meta.url).href
+const index = new URL('../src/index.ts', import.meta.url).href
+
+// The start of a script for a child process, which loads minimatch
+// from the TypeScript source. The source imports its files with a
+// `.js` name, so the hook gives the `.ts` file when node finds no
+// `.js` file.
+const load = `
+    import { registerHooks } from 'node:module'
+    registerHooks({
+      resolve: (spec, context, next) => {
+        try {
+          return next(spec, context)
+        } catch (er) {
+          if (!spec.endsWith('.js')) throw er
+          return next(spec.slice(0, -3) + '.ts', context)
+        }
+      },
+    })
+    const { minimatch } = await import(${JSON.stringify(index)})`
 
 test(
   'large compiled patterns are not all kept',
@@ -14,8 +32,7 @@ test(
     // Each of these 84 byte patterns compiles to 8192 rows, which hold
     // several MB. If the cache kept all of them, a 64 MB heap would be
     // exhausted long before the loop ends.
-    const script = `
-    import { minimatch } from ${JSON.stringify(index)}
+    const script = `${load}
     for (let i = 0; i < 30; i++) {
       if (minimatch('a/b', '{a,b}/'.repeat(13) + '*' + i)) {
         throw new Error('should not match')
@@ -41,8 +58,7 @@ test(
   () => {
     // Each of these 124 byte patterns compiles to 4096 rows, which hold
     // about 12 MB.
-    const script = `
-    import { minimatch } from ${JSON.stringify(index)}
+    const script = `${load}
     const o = { optimizationLevel: 2 }
     for (let i = 0; i < 30; i++) {
       if (minimatch('q', 'a/**/../b/'.repeat(12) + 'x/y' + i, o)) {
@@ -63,9 +79,9 @@ test(
 
 test('a pattern too large to keep still matches', async () => {
   const count = { n: 0 }
-  const { minimatch, filter }: typeof import('../dist/esm/index.js') =
+  const { minimatch, filter }: typeof import('../src/index.js') =
     await mockImport(
-      () => import('../dist/esm/index.js'),
+      () => import('../src/index.js'),
       [
         [
           () => import('brace-expansion'),
@@ -94,21 +110,20 @@ test('a pattern too large to keep still matches', async () => {
 
 test('the cache is full when its objects are large', async () => {
   const count = { n: 0 }
-  const { minimatch }: typeof import('../dist/esm/index.js') =
-    await mockImport(
-      () => import('../dist/esm/index.js'),
+  const { minimatch }: typeof import('../src/index.js') = await mockImport(
+    () => import('../src/index.js'),
+    [
       [
-        [
-          () => import('brace-expansion'),
-          {
-            expand: (...args: Parameters<typeof expand>) => {
-              count.n++
-              return expand(...args)
-            },
+        () => import('brace-expansion'),
+        {
+          expand: (...args: Parameters<typeof expand>) => {
+            count.n++
+            return expand(...args)
           },
-        ],
+        },
       ],
-    )
+    ],
+  )
   // 128 rows each, small enough to keep, but far fewer than 256 of
   // them fill the cache
   const medium = (i: number) => '{a,b}/'.repeat(6) + `{x${i},y}`

@@ -6,7 +6,7 @@
 
 import { any, assert, describe, test } from 'ubqtest'
 const globalBefore = Object.keys(global)
-import { GLOBSTAR, minimatch } from '../dist/esm/index.js'
+import { GLOBSTAR, minimatch } from '../src/index.js'
 import patterns from './patterns.js'
 
 const mm = process.env._MINIMATCH_TEST_OPTIMIZATION_LEVEL

@@ -1,4 +1,4 @@
-import { Minimatch } from '../dist/esm/index.js'
+import { Minimatch } from '../src/index.js'
 import { assert, describe, test } from 'ubqtest'
 
 describe('no magic the root', () => {

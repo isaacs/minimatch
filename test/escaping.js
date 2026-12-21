@@ -1,5 +1,5 @@
 import { assert, test } from 'ubqtest'
-import { minimatch } from '../dist/esm/index.js'
+import { minimatch } from '../src/index.js'
 
 // test all characters with codes in range [mincc,maxcc]
 var mincc = 0x20

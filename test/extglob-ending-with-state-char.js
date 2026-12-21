@@ -1,5 +1,5 @@
 import { assert, test } from 'ubqtest'
-import { minimatch } from '../dist/esm/index.js'
+import { minimatch } from '../src/index.js'
 
 test('extglob ending with statechar', function () {
   assert(!minimatch('ax', 'a?(b*)'))

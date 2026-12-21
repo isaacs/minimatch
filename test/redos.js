@@ -1,5 +1,5 @@
 import { assert, test } from 'ubqtest'
-import { minimatch } from '../dist/esm/index.js'
+import { minimatch } from '../src/index.js'
 
 // utility function for generating long strings
 var genstr = function (len, chr) {

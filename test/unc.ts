@@ -1,6 +1,6 @@
 import { any, assert, describe, test } from 'ubqtest'
-import type { MinimatchOptions } from '../dist/esm/index.js'
-import { minimatch, Minimatch } from '../dist/esm/index.js'
+import type { MinimatchOptions } from '../src/index.js'
+import { minimatch, Minimatch } from '../src/index.js'
 import { Matcher } from '@isaacs/nonrecursive-glob-match'
 
 test('long UNC roots are not magic', async () => {
