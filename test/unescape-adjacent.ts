@@ -56,3 +56,13 @@ test('backslash and brace options keep their existing behavior', () => {
     }
   }
 })
+
+test('a bracket escape holds one Unicode code point', () => {
+  for (const magicalBraces of [false, true]) {
+    for (const windowsPathsNoEscape of [false, true]) {
+      const options = { magicalBraces, windowsPathsNoEscape }
+      assert.equal(unescape('[🚀][a]', options), '🚀a')
+      assert.equal(unescape('[🚀a]', options), '[🚀a]')
+    }
+  }
+})

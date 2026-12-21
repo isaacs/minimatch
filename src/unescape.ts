@@ -45,14 +45,14 @@ export const unescape = (
   // previous escape).
   if (magicalBraces) {
     return windowsPathsNoEscape
-      ? s.replace(/\[([^/\\])\]/g, '$1')
+      ? s.replace(/\[([^/\\])\]/gu, '$1')
       : s
-          .replace(/\\.|\[([^/\\])\]/g, (match, value) => value ?? match)
+          .replace(/\\.|\[([^/\\])\]/gu, (match, value) => value ?? match)
           .replace(/\\([^/])/g, '$1')
   }
   return windowsPathsNoEscape
-    ? s.replace(/\[([^/\\{}])\]/g, '$1')
+    ? s.replace(/\[([^/\\{}])\]/gu, '$1')
     : s
-        .replace(/\\.|\[([^/\\{}])\]/g, (match, value) => value ?? match)
+        .replace(/\\.|\[([^/\\{}])\]/gu, (match, value) => value ?? match)
         .replace(/\\([^/{}])/g, '$1')
 }
