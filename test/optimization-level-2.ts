@@ -17,7 +17,7 @@ describe('explicit pattern coalescing and optimization', () => {
     env({ __MINIMATCH_TESTING_PLATFORM__: platform })
     const { Minimatch } = await mockImport(
       () => import('../src/index.js'),
-      [],
+      [[() => import('../src/index.js'), {}]],
     )
     const m = new Minimatch('*', { optimizationLevel })
     const noGS = new Minimatch('*', {

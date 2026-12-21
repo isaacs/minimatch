@@ -4,7 +4,7 @@ test('path separator /', async () => {
   env({ __MINIMATCH_TESTING_PLATFORM__: 'posix' })
   const { minimatch: mm } = await mockImport(
     () => import('../src/index.js'),
-    [],
+    [[() => import('../src/index.js'), {}]],
   )
   assert.equal(mm('x/y/z', 'x/y/*/z'), false)
   assert.equal(mm('x/y/w/z', 'x/y/*/z'), true)
@@ -14,7 +14,7 @@ test('path separator \\', async () => {
   env({ __MINIMATCH_TESTING_PLATFORM__: 'win32' })
   const { minimatch: mm } = await mockImport(
     () => import('../src/index.js'),
-    [],
+    [[() => import('../src/index.js'), {}]],
   )
   assert.equal(mm('x\\y\\z', 'x/y/*/z'), false)
   assert.equal(mm('x\\y\\w\\z', 'x/y/*/z'), true)
@@ -24,7 +24,7 @@ test('override with options', async () => {
   env({ __MINIMATCH_TESTING_PLATFORM__: 'win32' })
   const { minimatch: mm } = await mockImport(
     () => import('../src/index.js'),
-    [],
+    [[() => import('../src/index.js'), {}]],
   )
 
   assert.equal(

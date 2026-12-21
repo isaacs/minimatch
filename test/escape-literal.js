@@ -15,7 +15,10 @@ const platforms =
 // a fresh copy of minimatch, loaded with the platform set in the env
 const load = platform => {
   env({ __MINIMATCH_TESTING_PLATFORM__: platform || undefined })
-  return mockImport(() => import('../src/index.js'), [])
+  return mockImport(
+    () => import('../src/index.js'),
+    [[() => import('../src/index.js'), {}]],
+  )
 }
 
 for (const platform of platforms) {
