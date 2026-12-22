@@ -16,7 +16,7 @@ exports[`no magic the root > //?/d: > set explicitly false 1`] = `
   [
     '',
     '',
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -25,7 +25,7 @@ exports[`no magic the root > //?/d: > set explicitly false 1`] = `
       },
       pattern: '?'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -55,7 +55,7 @@ exports[`no magic the root > //?/d:/ > set explicitly false 1`] = `
   [
     '',
     '',
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -64,7 +64,7 @@ exports[`no magic the root > //?/d:/ > set explicitly false 1`] = `
       },
       pattern: '?'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -85,7 +85,7 @@ exports[`no magic the root > //?/d:/x/y/z > default to true 1`] = `
     '',
     '?',
     'd:',
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -94,7 +94,7 @@ exports[`no magic the root > //?/d:/x/y/z > default to true 1`] = `
       },
       pattern: 'x'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -103,7 +103,7 @@ exports[`no magic the root > //?/d:/x/y/z > default to true 1`] = `
       },
       pattern: 'y'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -121,7 +121,7 @@ exports[`no magic the root > //?/d:/x/y/z > set explicitly false 1`] = `
   [
     '',
     '',
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -130,7 +130,7 @@ exports[`no magic the root > //?/d:/x/y/z > set explicitly false 1`] = `
       },
       pattern: '?'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -139,7 +139,7 @@ exports[`no magic the root > //?/d:/x/y/z > set explicitly false 1`] = `
       },
       pattern: 'd:'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -148,7 +148,7 @@ exports[`no magic the root > //?/d:/x/y/z > set explicitly false 1`] = `
       },
       pattern: 'x'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -157,7 +157,7 @@ exports[`no magic the root > //?/d:/x/y/z > set explicitly false 1`] = `
       },
       pattern: 'y'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -186,7 +186,7 @@ exports[`no magic the root > //host/share > set explicitly false 1`] = `
   [
     '',
     '',
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -195,7 +195,7 @@ exports[`no magic the root > //host/share > set explicitly false 1`] = `
       },
       pattern: 'host'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -225,7 +225,7 @@ exports[`no magic the root > //host/share/ > set explicitly false 1`] = `
   [
     '',
     '',
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -234,7 +234,7 @@ exports[`no magic the root > //host/share/ > set explicitly false 1`] = `
       },
       pattern: 'host'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -255,7 +255,7 @@ exports[`no magic the root > //host/share/x/y/z > default to true 1`] = `
     '',
     'host',
     'share',
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -264,7 +264,7 @@ exports[`no magic the root > //host/share/x/y/z > default to true 1`] = `
       },
       pattern: 'x'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -273,7 +273,7 @@ exports[`no magic the root > //host/share/x/y/z > default to true 1`] = `
       },
       pattern: 'y'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -291,7 +291,7 @@ exports[`no magic the root > //host/share/x/y/z > set explicitly false 1`] = `
   [
     '',
     '',
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -300,7 +300,7 @@ exports[`no magic the root > //host/share/x/y/z > set explicitly false 1`] = `
       },
       pattern: 'host'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -309,7 +309,7 @@ exports[`no magic the root > //host/share/x/y/z > set explicitly false 1`] = `
       },
       pattern: 'share'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -318,7 +318,7 @@ exports[`no magic the root > //host/share/x/y/z > set explicitly false 1`] = `
       },
       pattern: 'x'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -327,7 +327,7 @@ exports[`no magic the root > //host/share/x/y/z > set explicitly false 1`] = `
       },
       pattern: 'y'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -351,7 +351,7 @@ exports[`no magic the root > d: > default to true 1`] = `
 exports[`no magic the root > d: > set explicitly false 1`] = `
 [
   [
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -376,7 +376,7 @@ exports[`no magic the root > d:/ > default to true 1`] = `
 exports[`no magic the root > d:/ > set explicitly false 1`] = `
 [
   [
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -394,7 +394,7 @@ exports[`no magic the root > d:/x/y/z > default to true 1`] = `
 [
   [
     'd:',
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -403,7 +403,7 @@ exports[`no magic the root > d:/x/y/z > default to true 1`] = `
       },
       pattern: 'x'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -412,7 +412,7 @@ exports[`no magic the root > d:/x/y/z > default to true 1`] = `
       },
       pattern: 'y'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -428,7 +428,7 @@ exports[`no magic the root > d:/x/y/z > default to true 1`] = `
 exports[`no magic the root > d:/x/y/z > set explicitly false 1`] = `
 [
   [
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -437,7 +437,7 @@ exports[`no magic the root > d:/x/y/z > set explicitly false 1`] = `
       },
       pattern: 'd:'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -446,7 +446,7 @@ exports[`no magic the root > d:/x/y/z > set explicitly false 1`] = `
       },
       pattern: 'x'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
@@ -455,7 +455,7 @@ exports[`no magic the root > d:/x/y/z > set explicitly false 1`] = `
       },
       pattern: 'y'
     },
-    Matcher {
+    B {
       options: {
         dot: undefined,
         nocase: true,
