@@ -71,6 +71,11 @@
   the same as `windowsPathsNoEscape`, as matching does. Before,
   `escape('a*b', { allowWindowsEscape: false })` returned `'a\\*b'`,
   which does not match the literal `a*b` in that mode.
+- Fix: on Windows with `nocase`, a pattern that starts with a drive
+  letter and has no `/` after it, such as `c:*.js` or `c:foo/bar.js`,
+  matches with its magic, and without regard to case. Before, the
+  first portion was a literal string, so `c:*.js` did not match
+  `c:foo.js`.
 
 ## 10.2
 
