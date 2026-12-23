@@ -1077,13 +1077,12 @@ export class Minimatch {
           s[1] === '' &&
           (s[2] === '?' || !globMagic.test(s[2])) &&
           s.slice(3, n).every(p => !globMagic.test(p))
-        const isDrive = /^[a-z]:/i.test(s[0])
         if (isUNC) {
           return [
             ...s.slice(0, n).map(p => this.#norm(p)),
             ...s.slice(n).map(ss => this.parse(ss)),
           ]
-        } else if (isDrive) {
+        } else if (isDrive(s[0])) {
           return [
             this.#norm(s[0]!),
             ...s.slice(1).map(ss => this.parse(ss)),
