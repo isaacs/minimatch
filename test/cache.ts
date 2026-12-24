@@ -442,6 +442,21 @@ test('a long pattern is not kept', async () => {
   assert.equal(count.n, 2, 'compiled each time, not kept in the cache')
 })
 
+// GHSA-cv2f-r2qm-rr6c: the cache key is the pattern as given, so the
+// leading ! characters use memory, though the object does not keep them.
+test('a pattern with many leading ! is not kept', async () => {
+  const { minimatch, filter, count } = await countCompiles()
+  const pattern = '!'.repeat(60000) + '{x,y}'
+  assert.equal(minimatch('x', pattern), true)
+  assert.equal(minimatch('z', pattern), false)
+  assert.equal(filter(pattern)('y'), true)
+  assert.equal(count.n, 3, 'compiled each time, not kept in the cache')
+  // a short negated pattern is still kept
+  assert.equal(minimatch('x', '!{x,y}'), false)
+  assert.equal(minimatch('z', '!{x,y}'), true)
+  assert.equal(count.n, 4)
+})
+
 test('the cache is bounded by the total size of the patterns', async () => {
   const { minimatch, count } = await countCompiles()
   // each of these is small enough to be kept, but far fewer than

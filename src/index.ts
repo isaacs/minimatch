@@ -167,11 +167,13 @@ const cacheMax = 256
 const cacheMaxWeight = 1 << 15
 const cacheMaxEntryWeight = 1 << 12
 
-// About the memory that a compiled object keeps: the pattern, and the
-// expanded patterns or the rows of which set is made. Each row is about
-// the size of the pattern it came from, but with optimizationLevel 2
-// there can be many more rows than patterns.
-const cacheWeight = (mm: Minimatch): number => {
+// About the memory that a cache entry keeps: the pattern as given,
+// which is the key, and the expanded patterns or the rows of which set
+// is made. Each row is about the size of the pattern it came from, but
+// with optimizationLevel 2 there can be many more rows than patterns.
+// The object's own pattern can be much shorter than the key, because
+// it does not have the leading `!` characters.
+const cacheWeight = (mm: Minimatch, pattern: string): number => {
   let s = 0
   for (const g of mm.globSet) {
     s += g.length + 1
@@ -182,7 +184,7 @@ const cacheWeight = (mm: Minimatch): number => {
     for (const p of parts) r += p.length + 1
     if (r > cacheMaxEntryWeight) return r
   }
-  return mm.pattern.length + Math.max(s, r)
+  return pattern.length + Math.max(s, r)
 }
 
 type BooleanOption =
@@ -354,7 +356,7 @@ const cachedMinimatch = (pattern: string, options?: MinimatchOptions) => {
   mm =
     oldCache.get(key)?.get(pattern) ??
     new Minimatch(pattern, copyOptions(options))
-  const weight = cacheWeight(mm)
+  const weight = cacheWeight(mm, pattern)
   // too big to keep, so it is compiled again each time
   if (weight > cacheMaxEntryWeight) return mm
   if (
