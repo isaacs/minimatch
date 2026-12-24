@@ -437,9 +437,10 @@ is equivalent in all cases).
   so it will match the path string `./a/c`, but not the path
   string `./a/b/../c`. Dots and empty path portions in the
   pattern are preserved. On Windows, a `..` never removes the
-  drive letter or the UNC host and share at the start of a
-  pattern, the same as it never removes the `/` at the start of
-  a posix pattern. So `C:/a/../../x` is converted to `C:/../x`.
+  drive letter, the UNC host and share, or the `//?/` at the
+  start of a pattern, the same as it never removes the `/` at
+  the start of a posix pattern. So `C:/a/../../x` is converted
+  to `C:/../x`.
 - `2` (or higher) - Much more aggressive optimizations, suitable
   for use with file-walking cases:
   - Remove cases where a double-dot `..` follows a pattern

@@ -111,6 +111,29 @@ const cases: Case[] = [
     false,
     { optimizationLevel: 2 },
   ],
+  // .. can not remove the ? of any other //?/ path
+  ['//host/share/x', '//?/../host/share/x', false],
+  ['//host/share/x', '//?/a/../../host/share/x', false],
+  ['//?/../host/share/x', '//?/../host/share/x', true],
+  [
+    '//?/../host/share/x',
+    '//host/share/**',
+    false,
+    { optimizationLevel: 2 },
+  ],
+  [
+    '//?/a/../../host/share/x',
+    '//host/share/**',
+    false,
+    { optimizationLevel: 2 },
+  ],
+  [
+    '//host/share/x',
+    '//?/**/../host/share/x',
+    false,
+    { optimizationLevel: 2 },
+  ],
+  ['//?/a/../b', '//?/b', true, { optimizationLevel: 2 }],
 ]
 
 describe('UNC drive letter paths match normal paths', () => {

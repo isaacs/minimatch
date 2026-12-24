@@ -1008,16 +1008,15 @@ export class Minimatch {
 
   // On Windows, the index of the last root portion of a row, as
   // #matchRow finds it: 0 for `c:/...`, 3 for `//?/c:/...` and
-  // `//host/share/...`, and 5 for `//?/UNC/host/share/...`. Otherwise
-  // -1.
+  // `//host/share/...`, and 5 for `//?/UNC/host/share/...`. For any
+  // other `//?/...`, it is 2, the `?`. Otherwise -1.
   #rootIndex(row: ParseReturn[]) {
     if (!this.isWindows) return -1
     if (isDrive(row[0])) return 0
-    const uncDrive =
-      row[0] === '' && row[1] === '' && row[2] === '?' && isDrive(row[3])
-    if (uncDrive) return 3
+    const long = row[0] === '' && row[1] === '' && row[2] === '?'
+    if (long && isDrive(row[3])) return 3
     const h = uncHost(row)
-    return h === -1 ? -1 : h + 1
+    return h !== -1 ? h + 1 : long ? 2 : -1
   }
 
   hasMagic(): boolean {
