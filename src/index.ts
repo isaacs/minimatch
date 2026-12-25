@@ -1133,18 +1133,23 @@ export class Minimatch {
   // for example with `**/*.{js,ts}`.
   mergeRows() {
     let merged = true
-    while (merged) {
+    // A pattern can be made so that each pass only allows one more
+    // merge in the next pass. Merging is only an optimization, so
+    // stop when the passes have gone over about 4 times the rows.
+    let budget = 4 * this.set.length
+    while (merged && budget > 0) {
       merged = false
       // a single row cannot be merged with anything
       if (this.set.length < 2) return
-      let keys = this.#mergeKeys()
+      budget -= this.set.length
+      let { keys, rekey } = this.#mergeKeys()
       const len = Math.max(0, ...this.set.map(r => r.length))
+      // the suffix ids are at most the number of rows at this point
+      const R = this.set.length + 1
       for (let k = 0; k < len; k++) {
         // the rows that are the same other than at portion k, keyed
-        // by the ids of the parts before k and the parts after k,
-        // which are at most the number of rows
+        // by the ids of the parts before k and the parts after k
         const groups = new Map<number, number[]>()
-        const R = this.set.length + 1
         this.set.forEach((row, i) => {
           if (
             !(row[k] instanceof Matcher || row[k] === PENDING) ||
@@ -1175,15 +1180,15 @@ export class Minimatch {
           }
           this.globParts[first]![k] = glob
           this.set[first]![k] = this.parse(glob) as Matcher
+          rekey(first, k)
           for (const i of rest) drop.add(i)
         }
         if (drop.size) {
           merged = true
           this.set = this.set.filter((_, i) => !drop.has(i))
           this.globParts = this.globParts.filter((_, i) => !drop.has(i))
-          // every merge drops a row, so this happens at most once per row
           if (this.set.length < 2) return
-          keys = this.#mergeKeys()
+          keys = keys.filter((_, i) => !drop.has(i))
         }
       }
     }
@@ -1194,27 +1199,37 @@ export class Minimatch {
   // Two rows are the same other than at portion k exactly when they
   // have the same pre[k] and suf[k + 1]. This is linear in the size of
   // the rows, where joining the whole row for every k was quadratic.
-  #mergeKeys(): { pre: number[]; suf: number[] }[] {
+  //
+  // `rekey(i, k)` sets the prefix ids of row i again, after its
+  // portion k was merged. The suffix ids of the row from k down are
+  // then out of date, so only use them for the portions after k.
+  #mergeKeys(): {
+    keys: { pre: number[]; suf: number[] }[]
+    rekey: (i: number, k: number) => void
+  } {
     const partIds = new Map<string, number>()
-    const ids = this.globParts.map(parts =>
-      parts.map(s => {
-        let id = partIds.get(s)
-        if (id === undefined) partIds.set(s, (id = partIds.size))
-        return id
-      }),
-    )
+    const partId = (s: string) => {
+      let id = partIds.get(s)
+      if (id === undefined) partIds.set(s, (id = partIds.size))
+      return id
+    }
+    const ids = this.globParts.map(parts => parts.map(partId))
     // ids are only compared at the same k, so they are numbered per
-    // portion, with 0 for the empty prefix or suffix. Then they are
-    // at most the number of rows, and id * P + part id is a safe
-    // integer key for any set that fits in memory.
-    const P = partIds.size
+    // portion, with 0 for the empty prefix or suffix. Each merge
+    // drops a row, and adds at most one part and one prefix id for
+    // each portion. So the ids are at most twice the number of rows,
+    // and id * P + part id is a safe integer key for any set that
+    // fits in memory.
+    const P = partIds.size + this.globParts.length
     const len = Math.max(0, ...ids.map(r => r.length))
     const keys = ids.map(r => ({
       pre: [0] as number[],
       suf: new Array<number>(r.length + 1).fill(0),
     }))
+    const preIds: Map<number, number>[] = []
     for (let k = 0; k < len; k++) {
       const m = new Map<number, number>()
+      preIds.push(m)
       ids.forEach((r, i) => {
         if (k >= r.length) return
         const { pre } = keys[i]!
@@ -1235,7 +1250,18 @@ export class Minimatch {
         suf[k] = id
       })
     }
-    return keys
+    const rekey = (i: number, k: number) => {
+      const parts = this.globParts[i]!
+      const { pre } = keys[i]!
+      for (let j = k; j < parts.length; j++) {
+        const m = preIds[j]!
+        const key = pre[j]! * P + partId(parts[j]!)
+        let id = m.get(key)
+        if (id === undefined) m.set(key, (id = m.size + 1))
+        pre[j + 1] = id
+      }
+    }
+    return { keys, rekey }
   }
 
   // various transforms to equivalent pattern sets that are

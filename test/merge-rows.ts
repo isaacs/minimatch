@@ -112,3 +112,65 @@ test('rows are not merged if the merged portion would be too long', () => {
   assert(mm.match('98765x'))
   assert(!mm.match('1234'))
 })
+
+test('a merged row can merge again at a later portion', () => {
+  assert.deepEqual(new Minimatch('{a*/c*,b*/c*,@(a*|b*)/d*}').globParts, [
+    ['@(a*|b*)', '@(c*|d*)'],
+  ])
+  assert.deepEqual(new Minimatch('{a,b}*/x/{c,d}*/{e,f}*').globParts, [
+    ['@(a*|b*)', 'x', '@(c*|d*)', '@(e*|f*)'],
+  ])
+})
+
+// GHSA-p9q2-3w37-w9wr: the keys of all the rows were made again
+// after each portion that had a merge
+test('merging at many portions does not key all the rows each time', () => {
+  const alts: string[] = []
+  for (let j = 0; j < 100; j++) {
+    for (const c of 'ab') {
+      const parts = Array<string>(100).fill('0')
+      parts[j] = `${c}*`
+      alts.push(parts.join('/'))
+    }
+  }
+  const p = `{${alts.join(',')}}${'/{0,1}'.repeat(5)}`
+  const time = (noext: boolean) => {
+    const start = performance.now()
+    const mm = new Minimatch(p, { noext })
+    return [performance.now() - start, mm.set.length] as const
+  }
+  const [plain, rows] = time(true)
+  const [merged, mergedRows] = time(false)
+  assert.equal(rows, 6400)
+  assert.equal(mergedRows, 3200)
+  assert(
+    merged < 30 * plain + 100,
+    `merged in ${Math.round(merged)}ms, not merged in ${Math.round(plain)}ms`,
+  )
+})
+
+// each pass over the rows lets one more pair merge in the next pass
+test('merging stops when it takes too many passes', () => {
+  const chain = (n: number) => {
+    let x = 'x0*'
+    let y = '@(y0*|y1*)'
+    const alts = ['x0*/y0*', 'x0*/y1*']
+    for (let i = 1; i <= n; i++) {
+      alts.push(`x${i}*/${y}`)
+      x = `@(${x}|x${i}*)`
+      alts.push(`${x}/y${i + 1}*`)
+      y = `@(${y}|y${i + 1}*)`
+    }
+    return `{${alts.join(',')}}`
+  }
+  assert.equal(new Minimatch(chain(2)).set.length, 1)
+  const mm = new Minimatch(chain(40))
+  assert(mm.set.length > 1)
+  assert.equal(mm.set.length, mm.globParts.length)
+  assert(mm.match('x0a/y1b'))
+  assert(mm.match('x40a/y3b'))
+  assert(mm.match('x7a/y41b'))
+  assert(mm.match('x40a/y41b'))
+  assert(!mm.match('x40a/z'))
+  assert(!mm.match('z/y0b'))
+})
