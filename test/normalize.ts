@@ -1,5 +1,5 @@
 import { assert, test } from 'ubqtest'
-import { minimatch } from '../src/index.js'
+import { minimatch, Minimatch } from '../src/index.js'
 
 // é as one code point, and as e and a combining accent
 const nfc = 'é'
@@ -64,4 +64,29 @@ test('roots kept as strings on windows', () => {
     minimatch(`//h${nfd}st/share/x`, `//h${nfc}st/share/*`, o),
     true,
   )
+})
+
+test('nocase folds chars that gain case after normalization', () => {
+  for (const normalize of ['NFKC', 'NFKD'] as const) {
+    const o = { normalize, nocase: true }
+    assert.equal(minimatch('A', '\u00aa', o), true)
+    assert.equal(minimatch('tm', '\u2122', o), true)
+    assert.equal(minimatch('no', '\u2116', o), true)
+    assert.equal(minimatch('NO', '\u2116', o), true)
+    assert.equal(minimatch('a', '\u{1d400}', o), true)
+    assert.equal(minimatch('x/tm', 'x/\u2122', o), true)
+    assert.equal(minimatch('x', '\u2122', o), false)
+    assert.equal(
+      minimatch('tm', '\u2122', { ...o, nocaseMagicOnly: true }),
+      false,
+    )
+    assert.equal(
+      minimatch('TM', '\u2122', { ...o, nocaseMagicOnly: true }),
+      true,
+    )
+    // a char that is still caseless after normalization stays a string
+    const num = new Minimatch('\u2460', o)
+    assert.deepEqual(num.set, [['1']])
+    assert.equal(num.match('1'), true)
+  }
 })

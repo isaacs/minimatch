@@ -2297,17 +2297,17 @@ export class Minimatch {
       rangeMark && pattern.includes(rangeMark)
         ? undefined
         : literal(pattern, noext)
-    // in nocase mode, a literal with cased chars still needs a
-    // Matcher, unless nocaseMagicOnly is set.
-    if (
-      lit !== undefined &&
-      !(
+    if (lit !== undefined) {
+      const norm = this.#norm(lit)
+      // in nocase mode, a literal with cased chars still needs a
+      // Matcher, unless nocaseMagicOnly is set.
+      if (!(
         nocase &&
         !nocaseMagicOnly &&
-        pattern.toUpperCase() !== pattern.toLowerCase()
-      )
-    ) {
-      return this.#norm(lit)
+        norm.toUpperCase() !== norm.toLowerCase()
+      )) {
+        return norm
+      }
     }
 
     if (this.#pending) return PENDING
