@@ -47,3 +47,24 @@ test('limit brace expansion', () => {
   const expanded = braceExpand(p, { braceExpandMax: 10 })
   assert.deepEqual(expanded, 'a'.repeat(10).split(''))
 })
+
+test('windowsPathsNoEscape treats backslashes as separators', () => {
+  const opts = { windowsPathsNoEscape: true }
+  const legacyOpts = { allowWindowsEscape: false }
+  const cases = [
+    ['dir\\{a,b}', ['dir\\a', 'dir\\b']],
+    ['dir\\{a,b}\\file.js', ['dir\\a\\file.js', 'dir\\b\\file.js']],
+    ['{a\\,b}', ['a\\', 'b']],
+    ['{a,b\\}', ['a', 'b\\']],
+    ['dir\\\\{a,b}', ['dir\\\\a', 'dir\\\\b']],
+    ['dir\\[{]a,b[}]', ['dir\\[{]a,b[}]']],
+    ['a\\b{c,d}', ['a\\bc', 'a\\bd']],
+    ['dir\\.{a,b}', ['dir\\.a', 'dir\\.b']],
+    ['{1\\.2,3}', ['1\\.2', '3']],
+  ]
+  for (const [pattern, expected] of cases) {
+    assert.deepEqual(braceExpand(pattern, opts), expected, pattern)
+    assert.deepEqual(braceExpand(pattern, legacyOpts), expected, pattern)
+  }
+  assert.deepEqual(braceExpand('dir\\{a,b}'), ['dir{a,b}'])
+})

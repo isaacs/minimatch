@@ -517,16 +517,19 @@ export const braceExpand = (
   // brace-expansion turns each escaped backslash '\\' into a single '\',
   // which then escapes the next character instead, and can turn an
   // escaped magic character (for example '\\\*') into a live one.
-  // Double every pair, so an escaped backslash comes back out still
-  // escaped. The parity of each run of backslashes is unchanged.
-  let p = pattern.replace(/\\\\/g, '\\\\\\\\')
+  // In windowsPathsNoEscape mode, '\' is a path separator rather than an
+  // escape character, so double every '\' to prevent brace-expansion from
+  // treating '\{', '\}', '\,' or '\.' as escapes. Otherwise double every
+  // pair, so an escaped backslash comes back out still escaped and the
+  // parity of each run of backslashes is unchanged.
   // brace-expansion does not know about [...] classes. In
   // windowsPathsNoEscape mode, escape() writes a literal brace as '[{]'
   // or '[}]'. Escape the brace for brace-expansion, which removes that
   // backslash again, leaving '[{]' or '[}]'.
-  if (options.windowsPathsNoEscape || options[AWE_KEY] === false) {
-    p = p.replace(/\[([{}])\]/g, '[\\$1]')
-  }
+  const wpne = options.windowsPathsNoEscape || options[AWE_KEY] === false
+  const p = wpne
+    ? pattern.replace(/\\/g, '\\\\').replace(/\[([{}])\]/g, '[\\$1]')
+    : pattern.replace(/\\\\/g, '\\\\\\\\')
   return expand(p, { max: limit(options.braceExpandMax) })
 }
 minimatch.braceExpand = braceExpand
