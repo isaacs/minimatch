@@ -1769,7 +1769,6 @@ export class Minimatch {
     // either way.
     if (!stars.size || rows.length * stars.size > 100_000) return rows
 
-    const { dot } = this.options
     return rows.filter(parts => {
       for (const s of stars.values()) {
         if (s[s.length - 1]! >= parts.length) continue
@@ -1779,14 +1778,7 @@ export class Minimatch {
         for (const i of s) {
           const p = parts[i]!
           if (p === '*') continue
-          // `*` never matches `.` or `..`, even with `dot`
-          if (
-            !p ||
-            p === '**' ||
-            p === '.' ||
-            p === '..' ||
-            (!dot && p.startsWith('.'))
-          ) {
+          if (!this.#starCovers(p)) {
             ok = false
             break
           }
@@ -1797,6 +1789,22 @@ export class Minimatch {
       }
       return true
     })
+  }
+
+  // An alternative like @(.env|.npmrc) can match a dotfile even
+  // though it doesn't start with a dot. Only drop it if we know
+  // that * can match every name it matches.
+  #starCovers(p: string) {
+    if (!p || p === '**') return false
+    if (!this.#form && !p.includes('.')) return true
+    // Escapes, classes, extglobs and normalization can hide a
+    // leading dot. Ordinary wildcards like *.js cannot.
+    if (this.#form || /[\\[(]/.test(p)) {
+      const lit = literal(p, !!this.options.noext)
+      if (lit === undefined) return false
+      p = this.#norm(lit)
+    }
+    return walkable(p, !!this.options.dot)
   }
 
   parseNegate() {
