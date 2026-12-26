@@ -388,6 +388,10 @@ minimatch('/a/b', '/**/d', { partial: true }) // true, might be /a/b/.../d
 minimatch('/x/y/z', '/a/**/z', { partial: true }) // false, because x !== a
 ```
 
+`partial` is not designed for paths that have `.` or `..`
+portions, because a directory walk never makes them. The result
+for such a path is not defined.
+
 ### windowsPathsNoEscape
 
 Use `\\` as a path separator _only_, and _never_ as an escape
