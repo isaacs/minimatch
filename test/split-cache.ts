@@ -25,10 +25,10 @@ test('preserveMultipleSlashes', () => {
 })
 
 test('level 2 does not change the shared parts', () => {
-  // level 2 resolves the `..` in a path. The escaped dots stay a
-  // portion that only matches a literal `..` part.
+  // level 2 resolves the `..` in a path. At level 0, the `..` stays
+  // a portion that only matches a literal `..` part.
   const two = new Minimatch('a/c', { optimizationLevel: 2 })
-  const lit = new Minimatch('a/b/\\.\\./c')
+  const lit = new Minimatch('a/b/../c', { optimizationLevel: 0 })
   assert.equal(lit.match('a/b/../c'), true)
   assert.equal(two.match('a/b/../c'), true)
   assert.equal(lit.match('a/b/../c'), true)

@@ -286,6 +286,13 @@ the pattern does not explicitly have a period in that spot.
 Note that by default, `a/**/b` will **not** match `a/.d/b`, unless `dot`
 is set.
 
+As in Bash, a `.` or `..` path portion only matches a `.` or `..`
+portion of the pattern, with or without `dot`. A portion with
+magic, such as `*`, `.*`, `[.]`, or `@(.|..)`, never matches it.
+An escaped dot is a plain dot, so `a/\.\./b` is the same pattern
+as `a/../b`. A class is not an explicit period, so `[.]env` only
+matches `.env` if `dot` is set.
+
 ### noext
 
 Disable "extglob" style patterns like `+(a|b)`.

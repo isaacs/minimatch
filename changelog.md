@@ -76,6 +76,15 @@
   matches with its magic, and without regard to case. Before, the
   first portion was a literal string, so `c:*.js` did not match
   `c:foo.js`.
+- Fix: a pattern portion with magic never matches a `.` or `..`
+  path portion, the same as in Bash. Before, `[.]`, `@(.|..)`,
+  `+(.)` and `.!(x)` matched one or both of them.
+- Fix: a `[.]` class is not an explicit dot, the same as in Bash.
+  So `[.]env` only matches `.env` if `dot` is set.
+- Fix: a `.` or `..` pattern portion with escaped dots, such as
+  `\.\.`, is the same as the plain portion at every optimization
+  level. Before, `a/b/\.\./c` was not resolved to `a/c`, but
+  `a/{b/\.\.,x}/c` was.
 
 ## 10.2
 

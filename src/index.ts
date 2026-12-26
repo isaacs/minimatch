@@ -607,6 +607,7 @@ const literal = (pattern: string, noext: boolean): string | undefined => {
   // a pattern that is only an empty extglob, such as `?()`, is literal
   if (!noext && /^[?*+@]\(\)$/.test(pattern)) return pattern
   let lit = ''
+  let classDot = false
   for (let i = 0; i < pattern.length; i++) {
     const c = pattern.charAt(i)
     if (c === '\\') {
@@ -627,6 +628,11 @@ const literal = (pattern: string, noext: boolean): string | undefined => {
       if ([...body].length !== 1 || '!^'.includes(pattern.charAt(i + 1))) {
         return undefined
       }
+      if (body === '.') {
+        // a class is never an explicit dot at the start of a portion
+        if (!lit) return undefined
+        classDot = true
+      }
       lit += body
       i = close
     } else if (
@@ -640,7 +646,8 @@ const literal = (pattern: string, noext: boolean): string | undefined => {
       lit += c
     }
   }
-  return lit
+  // a portion with a class never matches `.` or `..`
+  return classDot && isDots(lit) ? undefined : lit
 }
 
 // The matching engine compiles and walks extglobs recursively, so a
@@ -741,11 +748,17 @@ export type ParseReturnFiltered = string | Matcher | typeof GLOBSTAR
  */
 export type RowShape = 'tail' | 'mid' | 'head' | 'base'
 
+const isDots = (p: string) => p === '.' || p === '..'
+
 // true if a pattern portion that is not ** matches a path portion.
-// An empty path portion only matches an empty pattern portion. A path
-// portion never has a `/`, so the Matcher does not need to check it.
+// An empty path portion only matches an empty pattern portion. As in
+// Bash, a `.` or `..` path portion only matches a pattern portion that
+// is the same string, and never one with magic. A path portion never
+// has a `/`, so the Matcher does not need to check it.
 const portionMatch = (p: string | Matcher, f: string) =>
-  typeof p === 'string' ? f === p : f !== '' && p.testUnchecked(f)
+  typeof p === 'string'
+    ? f === p
+    : f !== '' && p.testUnchecked(f) && !isDots(f)
 
 // Where the last portion of a row matches in a path: the start of the
 // last portion of the path, or of the one before a trailing `/`. -1 if
@@ -763,7 +776,8 @@ const endIndex = (
       ? prevStart
       : -1
 
-const isDots = (p: string) => p === '.' || p === '..'
+// a `.` or `..` portion with one or both dots escaped
+const escapedDots = /^(?:\\\.(?:\\?\.)?|\.\\\.)$/
 
 // a Windows drive letter portion, like `c:`
 const isDrive = (p: ParseReturn | undefined) =>
@@ -1273,6 +1287,17 @@ export class Minimatch {
   // to the right as possible, even if it increases the number
   // of patterns that we have to process.
   preprocess(globParts: string[][]) {
+    // `\.` is the same portion as `.`, and `\.\.` the same as `..`
+    if (this.pattern.includes('\\.')) {
+      for (const partset of globParts) {
+        for (let j = 0; j < partset.length; j++) {
+          if (escapedDots.test(partset[j]!)) {
+            partset[j] = partset[j]!.replaceAll('\\', '')
+          }
+        }
+      }
+    }
+
     // if we're not in globstar mode, then turn ** into *
     if (this.options.noglobstar) {
       for (const partset of globParts) {
@@ -1525,7 +1550,7 @@ export class Minimatch {
       const hit =
         typeof x === 'string'
           ? e - s === x.length && f.startsWith(x, s)
-          : e > s && x.testUnchecked(f.slice(s, e))
+          : portionMatch(x, f.slice(s, e))
       if (hit && !dotPortion(f, next, f.length, dot, sep)) return 'yes'
       if (head || dotPortion(f, s, next, dot, sep)) return 'no'
       s = next

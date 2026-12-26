@@ -107,13 +107,14 @@ test('* does not cover a dotfile named in an extglob', () => {
   assert.equal(m.match('src/index.js'), true)
 })
 
-test('* does not cover explicit dots in an extglob with dot set', () => {
+test('an extglob does not match . or .., as in Bash', () => {
   const m = new Minimatch('{*,@(.|..)}/a', {
     dot: true,
     optimizationLevel,
   })
-  assert.equal(m.match('./a'), true)
-  assert.equal(m.match('../a'), true)
+  assert.equal(m.match('./a'), false)
+  assert.equal(m.match('../a'), false)
+  assert.equal(m.match('.b/a'), true)
 })
 
 test('* does not cover a literal that normalizes to a dotfile', () => {
