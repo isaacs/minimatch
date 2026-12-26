@@ -464,12 +464,21 @@ is equivalent in all cases).
     match against `x`. This step is skipped when the number of
     patterns times the number of different sets of `*` positions
     is more than 100,000.
+  - Resolve `.` and `..` portions of the tested path, in
+    addition to those of the pattern, as
+    `Minimatch#levelTwoFileOptimize` does. The path is resolved
+    before it is compared, so a level 2 match can accept a path
+    that levels 0 and 1 reject:
+    `minimatch('a/..', '**', { optimizationLevel: 2 })` is
+    `true`, and `false` at levels 0 and 1.
 
   While these optimizations improve the performance of
   file-walking use cases such as [glob](http://npm.im/glob) (ie,
   the reason this module exists), there are cases where it will
   fail to match a literal string that would have been matched in
-  optimization level 1 or 0.
+  optimization level 1 or 0, and cases where it will match a path
+  that level 1 or 0 would not, as in the `.` and `..` example
+  above.
 
 ### platform
 
