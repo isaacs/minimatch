@@ -1,4 +1,4 @@
-import { Minimatch, minimatch } from '../src/index.js'
+import { Minimatch, escape, minimatch } from '../src/index.js'
 import { assert, describe, test } from 'ubqtest'
 
 describe('no magic the root', () => {
@@ -72,4 +72,35 @@ describe('a drive root stays a string with no magic', () => {
       assert.equal(minimatch(p.replace('c:', 'd:'), p, opt), false)
     })
   }
+})
+
+describe('a UNC root with an escape or a large range', () => {
+  const o = { platform: 'win32', nocase: true } as const
+  const cases: [pattern: string, path: string, want: boolean][] = [
+    [escape('//host/share (1)') + '/**', '//host/share (1)/x', true],
+    [escape('//host/share (1)') + '/**', '//HOST/Share (1)/x', true],
+    [escape('//host/share (1)') + '/**', '//host/share 1/x', false],
+    [escape('//ho(st)/share') + '/**', '//HO(ST)/share/x', true],
+    ['//host/a\\.b/**', '//host/A.B/x', true],
+    ['//?/UNC/host/a\\(b\\)/**', '//host/A(B)/x', true],
+    ['//host/sh[a]re/**', '//host/SHARE/x', true],
+    ['//srv/vol{0..120}/**', '//srv/vol5/x', true],
+    ['//srv/vol{0..120}/**', '//SRV/VOL120/x', true],
+    ['//srv/vol{0..120}/**', '//srv/vol121/x', false],
+    ['//srv{0..120}/vol/**', '//SRV7/vol/x', true],
+  ]
+  for (const [pattern, path, want] of cases) {
+    test(`${pattern} ${path}`, () => {
+      assert.equal(minimatch(path, pattern, o), want)
+      assert.equal(
+        minimatch(path, pattern, { ...o, windowsNoMagicRoot: false }),
+        want,
+      )
+    })
+  }
+
+  test('the root portions without magic are still strings', () => {
+    const m = new Minimatch('//host/share \\(1\\)/x', o)
+    assert.deepEqual(m.set[0]!.slice(0, 4), ['', '', 'host', 'share (1)'])
+  })
 })

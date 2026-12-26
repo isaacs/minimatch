@@ -580,8 +580,6 @@ export const match = (
 }
 minimatch.match = match
 
-const globMagic = /[?*]|[+@!]\(.*?\)|\[|\]/
-
 // Index of the `]` that closes the class that starts at `start`,
 // or -1 if it is not closed. Posix classes such as `[:alpha:]` are
 // not skipped, so this can find a `]` before the real end. That
@@ -1090,14 +1088,18 @@ export class Minimatch {
         // check if it's a drive or unc path. The root of a long UNC
         // path, //?/UNC/host/share, is 6 portions.
         const n = s[2] === '?' && isLongUNC(s[3]) ? 6 : 4
-        const isUNC =
-          s[0] === '' &&
-          s[1] === '' &&
-          (s[2] === '?' || !globMagic.test(s[2])) &&
-          s.slice(3, n).every(p => !globMagic.test(p))
-        if (isUNC) {
+        // the string that each root portion matches, if it has no magic
+        const root =
+          s[0] === '' && s[1] === ''
+            ? s
+                .slice(0, n)
+                .map((p, i) =>
+                  i === 2 && p === '?' ? p : this.#literal(p),
+                )
+            : []
+        if (root.length && !root.includes(undefined)) {
           return [
-            ...s.slice(0, n).map(p => this.#norm(p)),
+            ...(root as string[]).map(p => this.#norm(p)),
             ...s.slice(n).map(ss => this.parse(ss)),
           ]
         } else if (isDrive(s[0])) {
@@ -2343,6 +2345,15 @@ export class Minimatch {
     return set
   }
 
+  // The string that a path portion pattern matches, if it has no
+  // magic. A numeric range mark is magic.
+  #literal(pattern: string) {
+    const rangeMark = this.#rangeMark
+    return rangeMark && pattern.includes(rangeMark)
+      ? undefined
+      : literal(pattern, !!this.options.noext)
+  }
+
   parse(pattern: string): ParseReturn {
     assertValidPattern(pattern)
 
@@ -2359,11 +2370,7 @@ export class Minimatch {
       dot,
       normalize,
     } = options
-    const rangeMark = this.#rangeMark
-    const lit =
-      rangeMark && pattern.includes(rangeMark)
-        ? undefined
-        : literal(pattern, noext)
+    const lit = this.#literal(pattern)
     if (lit !== undefined) {
       const norm = this.#norm(lit)
       // in nocase mode, a literal with cased chars still needs a
@@ -2386,7 +2393,7 @@ export class Minimatch {
         noext,
         dot,
         normalize,
-        ...(rangeMark && { rangeMark }),
+        ...(this.#rangeMark && { rangeMark: this.#rangeMark }),
       })
       this.#matchers.set(pattern, m)
     }
