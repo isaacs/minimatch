@@ -509,7 +509,7 @@ export const braceExpand = (
 
   // Thanks to Yeting Li <https://github.com/yetingli> for
   // improving this regexp to avoid a ReDOS vulnerability.
-  if (options.nobrace || !/\{(?:(?!\{).)*\}/.test(pattern)) {
+  if (options.nobrace || !/\{(?:(?!\{).)*\}/s.test(pattern)) {
     // shortcut. no need to expand.
     return [pattern]
   }

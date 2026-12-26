@@ -42,6 +42,16 @@ test('brace expansion', function () {
   })
 })
 
+test('brace alternatives can contain line breaks', () => {
+  const pattern = 'report-{one,\ntwo}.txt'
+  const files = ['report-one.txt', 'report-\ntwo.txt']
+  const options = { platform: 'linux' }
+
+  assert.deepEqual(braceExpand(pattern, options), files)
+  assert.deepEqual(minimatch.match(files, pattern, options), files)
+  assert.deepEqual(braceExpand(pattern, { nobrace: true }), [pattern])
+})
+
 test('limit brace expansion', () => {
   const p = '{' + 'a,'.repeat(1000) + 'x}'
   const expanded = braceExpand(p, { braceExpandMax: 10 })
