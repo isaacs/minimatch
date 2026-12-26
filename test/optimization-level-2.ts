@@ -98,3 +98,36 @@ test('* does not cover a . or .. row, even with dot', () => {
     assert.equal(m.match(f), true, p)
   }
 })
+
+test('* does not cover a dotfile named in an extglob', () => {
+  const m = new Minimatch('src/{*,@(.env|.npmrc)}', { optimizationLevel })
+  assert.equal(m.match('src/.env'), true)
+  assert.equal(m.match('src/.npmrc'), true)
+  assert.equal(m.match('src/.other'), false)
+  assert.equal(m.match('src/index.js'), true)
+})
+
+test('* does not cover explicit dots in an extglob with dot set', () => {
+  const m = new Minimatch('{*,@(.|..)}/a', {
+    dot: true,
+    optimizationLevel,
+  })
+  assert.equal(m.match('./a'), true)
+  assert.equal(m.match('../a'), true)
+})
+
+test('* does not cover a literal that normalizes to a dotfile', () => {
+  const m = new Minimatch('src/{*,．env}', {
+    normalize: 'NFKC',
+    optimizationLevel,
+  })
+  assert.equal(m.match('src/.env'), true)
+})
+
+test('* still covers ordinary wildcards and, with dot, dotfiles', () => {
+  const m = new Minimatch('src/{*,*.js,.env}', {
+    dot: true,
+    optimizationLevel,
+  })
+  assert.deepEqual(m.globParts, [['src', '*']])
+})
