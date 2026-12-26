@@ -2254,7 +2254,11 @@ export class Minimatch {
       // something other than **
       // non-magic patterns just have to match exactly
       // patterns with magic have been turned into Matchers.
-      if (!portionMatch(p, f)) return false
+      if (!portionMatch(p, f)) {
+        // with partial, the '' of a trailing / is the end of the path,
+        // so this portion of the pattern is just not reached yet
+        return partial && f === '' && fi > 0 && fi === file.length - 1
+      }
     }
 
     // Note: ending in / means that we'll get a final ""
