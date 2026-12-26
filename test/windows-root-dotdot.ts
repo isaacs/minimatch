@@ -57,3 +57,25 @@ test('match results', () => {
   assert.equal(minimatch('//srv/share/a/../../x', '//srv/x', o), false)
   assert.equal(minimatch('C:/a/b/../x', 'C:/a/x', o), true)
 })
+
+test('a pattern that collapses to the root is not the empty pattern', () => {
+  for (const optimizationLevel of [1, 2]) {
+    const o = { optimizationLevel } as const
+    // an absolute pattern that resolves to / does not match ''
+    assert.equal(minimatch('/', '/a/..', o), true)
+    assert.equal(minimatch('', '/a/..', o), false)
+    assert.equal(minimatch('/', '/a/b/../..', o), true)
+    assert.equal(minimatch('', '/a/b/../..', o), false)
+    // a relative pattern that resolves to nothing does not match /
+    assert.equal(minimatch('', 'a/..', o), true)
+    assert.equal(minimatch('/', 'a/..', o), false)
+    assert.equal(minimatch('', 'a/../', o), true)
+    assert.equal(minimatch('/', 'a/../', o), false)
+  }
+  // at level 2, paths are resolved too, keeping their root
+  const o = { optimizationLevel: 2 } as const
+  assert.equal(minimatch('/a/..', '/', o), true)
+  assert.equal(minimatch('a/..', '/', o), false)
+  assert.equal(minimatch('/a/..', 'a/..', o), false)
+  assert.equal(minimatch('a/..', '/a/..', o), false)
+})

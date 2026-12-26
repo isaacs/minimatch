@@ -1321,6 +1321,9 @@ export class Minimatch {
   // get rid of adjascent ** and resolve .. portions
   levelOneOptimize(globParts: string[][]) {
     return globParts.map(parts => {
+      // a leading '' portion is the root of an absolute pattern, so a
+      // pattern that resolves down to it alone is '/', not ''
+      const absolute = parts.length > 1 && parts[0] === ''
       // .. can not remove the root of a Windows path
       const root = this.#rootIndex(parts) + 1
       parts = parts.reduce((set: string[], part) => {
@@ -1343,7 +1346,13 @@ export class Minimatch {
         set.push(part)
         return set
       }, [])
-      return parts.length === 0 ? [''] : parts
+      // a lone '' portion is matched as '' only (see match()), so an
+      // absolute pattern that resolves to the root must stay ['', '']
+      if (parts.length === 0) return ['']
+      if (absolute && parts.length === 1 && parts[0] === '') {
+        return ['', '']
+      }
+      return parts
     })
   }
 
@@ -1613,7 +1622,18 @@ export class Minimatch {
         }
       }
     } while (didSomething)
-    return parts.length === 0 ? [''] : parts
+    // as in levelOneOptimize, keep the root of an absolute path as
+    // ['', ''], so it does not resolve to the '' of a relative one
+    if (parts.length === 0) return ['']
+    if (
+      file.length > 1 &&
+      file[0] === '' &&
+      parts.length === 1 &&
+      parts[0] === ''
+    ) {
+      return ['', '']
+    }
+    return parts
   }
 
   // First phase: single-pattern processing
@@ -1648,6 +1668,7 @@ export class Minimatch {
       didSomething = false
       // <pre>/**/../<p>/<p>/<rest> -> {<pre>/../<p>/<p>/<rest>,<pre>/**/<p>/<p>/<rest>}
       for (let parts of globParts) {
+        const absolute = parts.length > 1 && parts[0] === ''
         let gs: number = -1
         while (-1 !== (gs = parts.indexOf('**', gs + 1))) {
           let gss: number = gs
@@ -1734,6 +1755,12 @@ export class Minimatch {
             if (parts.length === 0) parts.push('')
             dd = Math.max(dd - 2, root)
           }
+        }
+
+        // as in levelOneOptimize, an absolute pattern that resolves
+        // to the root stays ['', ''], not the lone '' of a relative one
+        if (absolute && parts.length === 1 && parts[0] === '') {
+          parts.push('')
         }
       }
     } while (didSomething)
@@ -2404,15 +2431,19 @@ export class Minimatch {
     for (let r = 0; r < set.length; r++) {
       const pattern = set[r]!
       const shape = partial ? undefined : this.#shapes[r]
-      // level 2 does not change a path of one portion
+      // a lone '' portion, from a relative pattern that resolves to
+      // nothing (eg 'a/..'), matches only the empty path, not the '/'
+      // root, whose trailing '' portion #matchOne would otherwise skip
       const hit =
-        shape === 'base'
-          ? portionMatch(pattern[0] as string | Matcher, filename)
-          : shape
-            ? this.#matchShape(resolved, pattern, shape)
-            : options.matchBase && pattern.length === 1
-              ? this.#matchRow([filename], [filename], pattern, partial)
-              : this.#matchRow(ff, resolved, pattern, partial)
+        !partial && pattern.length === 1 && pattern[0] === ''
+          ? resolved.length === 1 && resolved[0] === ''
+          : shape === 'base'
+            ? portionMatch(pattern[0] as string | Matcher, filename)
+            : shape
+              ? this.#matchShape(resolved, pattern, shape)
+              : options.matchBase && pattern.length === 1
+                ? this.#matchRow([filename], [filename], pattern, partial)
+                : this.#matchRow(ff, resolved, pattern, partial)
       if (hit) {
         if (options.flipNegate) {
           return true
