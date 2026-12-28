@@ -2478,16 +2478,32 @@ export class Minimatch {
       // a lone '' portion, from a relative pattern that resolves to
       // nothing (eg 'a/..'), matches only the empty path, not the '/'
       // root, whose trailing '' portion #matchOne would otherwise skip
+      // with partial and matchBase, the path may be a folder with a file
+      // under it whose basename matches. A negated pattern is left as is,
+      // so that it does not rule out the folder.
+      const anyBase =
+        partial &&
+        options.matchBase &&
+        (!this.negate || options.flipNegate) &&
+        pattern.length === 1 &&
+        pattern[0] !== ''
       const hit =
         !partial && pattern.length === 1 && pattern[0] === ''
           ? resolved.length === 1 && resolved[0] === ''
-          : shape === 'base'
-            ? portionMatch(pattern[0] as string | Matcher, filename)
-            : shape
-              ? this.#matchShape(resolved, pattern, shape)
-              : options.matchBase && pattern.length === 1
-                ? this.#matchRow([filename], [filename], pattern, partial)
-                : this.#matchRow(ff, resolved, pattern, partial)
+          : anyBase
+            ? true
+            : shape === 'base'
+              ? portionMatch(pattern[0] as string | Matcher, filename)
+              : shape
+                ? this.#matchShape(resolved, pattern, shape)
+                : options.matchBase && pattern.length === 1
+                  ? this.#matchRow(
+                      [filename],
+                      [filename],
+                      pattern,
+                      partial,
+                    )
+                  : this.#matchRow(ff, resolved, pattern, partial)
       if (hit) {
         if (options.flipNegate) {
           return true
