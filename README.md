@@ -570,6 +570,10 @@ and bash 4.1, where `**` only has special significance if it is the only
 thing in a path part. That is, `a/**/b` will match `a/x/y/b`, but
 `a/**b` will not.
 
+A trailing `/**` needs at least one more path portion: `a/**` matches
+`a/b` but not `a`, unlike Bash's own expansion of `a/**`, which
+includes `a/`.
+
 If an escaped pattern has no matches, and the `nonull` flag is set,
 then minimatch.match returns the pattern as-provided, rather than
 interpreting the character escapes. For example,
