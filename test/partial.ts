@@ -58,3 +58,18 @@ test('partial matches of a path with a trailing slash', () => {
   assert.equal(mm('c:\\a\\', 'C:/a/b', win), true)
   assert.equal(mm('//host/share/', '//host/share/a', win), true)
 })
+
+test('partial matches with matchBase', () => {
+  const o = { partial: true, matchBase: true }
+  // a basename pattern can match a file in any folder, as **/*.js can
+  assert.equal(mm('src', '*.js', o), true)
+  assert.equal(mm('/a/b', '*.js', o), true)
+  assert.equal(mm('src/', 'x.js', o), true)
+  assert.equal(mm('src', '*.js', { ...o, flipNegate: true }), true)
+  // a negated pattern still does not rule out the folder
+  assert.equal(mm('src', '!*.js', o), true)
+  // patterns with a slash are not matched against the basename
+  assert.equal(mm('src', 'lib/*.js', o), false)
+  // without partial, the basename must match
+  assert.equal(mm('src', '*.js', { matchBase: true }), false)
+})

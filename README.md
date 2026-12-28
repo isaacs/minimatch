@@ -392,6 +392,16 @@ minimatch('/x/y/z', '/a/**/z', { partial: true }) // false, because x !== a
 portions, because a directory walk never makes them. The result
 for such a path is not defined.
 
+With `matchBase`, a pattern without slashes can match a file in
+any folder. So `partial` returns `true` for every path, and a walk
+must read every folder. A negated pattern is not changed by this.
+
+```js
+const o = { partial: true, matchBase: true }
+minimatch('src', '*.js', o) // true, might be src/a.js
+minimatch('a/b.txt', '*.js', o) // true, might be a/b.txt/c.js
+```
+
 ### windowsPathsNoEscape
 
 Use `\\` as a path separator _only_, and _never_ as an escape

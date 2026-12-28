@@ -85,6 +85,10 @@
   `\.\.`, is the same as the plain portion at every optimization
   level. Before, `a/b/\.\./c` was not resolved to `a/c`, but
   `a/{b/\.\.,x}/c` was.
+- Fix: with `partial` and `matchBase`, a pattern without slashes
+  that is not negated matches every path, because a file in any folder can match it.
+  Before, `*.js` did not match the folder `src`, so a walk did not
+  find `src/a.js`.
 
 ## 10.2
 
