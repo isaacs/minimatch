@@ -66,7 +66,10 @@ test('an escaped dot in a longer name is left alone', () => {
 })
 
 test('a dot and then a literal backslash is not a dot portion', () => {
-  const m = new Minimatch('s/\\.\\', { optimizationLevel: 2 })
+  const m = new Minimatch('s/\\.\\', {
+    optimizationLevel: 2,
+    platform: 'linux',
+  })
   assert.deepEqual(m.globParts, [['s', '\\.\\']])
   assert.equal(m.match('s/.\\'), true)
   assert.equal(m.match('s/.'), false)
