@@ -56,6 +56,10 @@ test('limit brace expansion', () => {
   const p = '{' + 'a,'.repeat(1000) + 'x}'
   const expanded = braceExpand(p, { braceExpandMax: 10 })
   assert.deepEqual(expanded, 'a'.repeat(10).split(''))
+  // a fractional limit is rounded down, so the number of
+  // expansions never goes over the limit that was given
+  assert.deepEqual(braceExpand('{a,b,c}', { braceExpandMax: 1.5 }), ['a'])
+  assert.deepEqual(braceExpand('{a,b,c}', { braceExpandMax: 0.5 }), [])
 })
 
 test('windowsPathsNoEscape treats backslashes as separators', () => {
