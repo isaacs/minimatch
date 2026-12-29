@@ -10,9 +10,11 @@ import { unescape } from './unescape.js'
 const DEFAULT_BRACE_EXPAND_MAX = 100_000
 const DEFAULT_GLOB_STAR_RECURSION_MAX = 200
 // A limit option must be a finite number. Any other value, such as
-// null, NaN or Infinity, is the same as undefined.
+// null, NaN or Infinity, is the same as undefined. A fractional
+// limit is rounded down, so that a count of patterns or recursions
+// never goes over the limit that was given.
 const limit = (v: unknown) =>
-  Number.isFinite(v) ? (v as number) : undefined
+  Number.isFinite(v) ? Math.floor(v as number) : undefined
 // avoid the annoying deprecation flag lol
 const AWE_KEY = ('allowWindow' + 'sEscape') as keyof MinimatchOptions
 
@@ -2329,6 +2331,17 @@ export class Minimatch {
       },
     )
     if (!found) return this.braceExpand()
+    // The marked pattern has no braces left to expand if the range
+    // was the only brace set, so braceExpand() would return it as
+    // one pattern even when braceExpandMax is 0. That one row
+    // counts once toward the limit, the same as an expanded range
+    // counts once for each of its values, so a limit under 1
+    // leaves no patterns at all.
+    if (
+      (limit(this.options.braceExpandMax) ?? DEFAULT_BRACE_EXPAND_MAX) < 1
+    ) {
+      return []
+    }
     const set = braceExpand(marked, this.options)
     for (const p of set) {
       for (const portion of p.split('/')) {
