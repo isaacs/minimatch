@@ -78,3 +78,13 @@ test('windowsPathsNoEscape treats backslashes as separators', () => {
   }
   assert.deepEqual(braceExpand('dir\\{a,b}'), ['dir{a,b}'])
 })
+
+test('empty brace alternative at the top level', () => {
+  assert.deepEqual(braceExpand('{a,}'), ['a', ''])
+  assert.deepEqual(braceExpand('{,b}'), ['', 'b'])
+  assert.deepEqual(braceExpand('{,}'), ['', ''])
+  assert.deepEqual(braceExpand('{a,,b}'), ['a', '', 'b'])
+  assert.deepEqual(braceExpand('{a,}{b,}'), ['ab', 'a', 'b', ''])
+  assert.equal(minimatch('', '{a,}'), true)
+  assert.equal(minimatch('a', '{a,}'), true)
+})

@@ -530,7 +530,15 @@ export const braceExpand = (
   const p = wpne
     ? pattern.replace(/\\/g, '\\\\').replace(/\[([{}])\]/g, '[\\$1]')
     : pattern.replace(/\\\\/g, '\\\\\\\\')
-  return expand(p, { max: limit(options.braceExpandMax) })
+  // brace-expansion drops an empty expansion, so '{a,}' loses its ''
+  // alternative (and '{,}' expands to nothing at all), even though
+  // 'x{a,}y' keeps 'xy'. Prefix a sentinel so no expansion is empty,
+  // then strip it back off. A prefix cannot change how the pattern
+  // itself is parsed: escapes, '${...}' and a trailing backslash all
+  // behave as they do without it.
+  return expand('\0' + p, { max: limit(options.braceExpandMax) }).map(
+    e => e.slice(1),
+  )
 }
 minimatch.braceExpand = braceExpand
 
