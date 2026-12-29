@@ -533,10 +533,13 @@ export const braceExpand = (
   // brace-expansion drops an empty expansion, so '{a,}' loses its ''
   // alternative (and '{,}' expands to nothing at all), even though
   // 'x{a,}y' keeps 'xy'. Prefix a sentinel so no expansion is empty,
-  // then strip it back off. A prefix cannot change how the pattern
-  // itself is parsed: escapes, '${...}' and a trailing backslash all
-  // behave as they do without it.
-  return expand('\0' + p, { max: limit(options.braceExpandMax) }).map(
+  // then strip it back off. The sentinel would stop brace-expansion
+  // from escaping a leading '{}' (which it keeps literal), so escape
+  // that first, the way brace-expansion itself does. Otherwise a
+  // prefix cannot change how the pattern itself is parsed: escapes,
+  // '${...}' and a trailing backslash all behave as they do without it.
+  const q = p.startsWith('{}') ? '\\{\\}' + p.slice(2) : p
+  return expand('\0' + q, { max: limit(options.braceExpandMax) }).map(
     e => e.slice(1),
   )
 }

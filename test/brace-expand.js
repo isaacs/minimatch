@@ -87,4 +87,10 @@ test('empty brace alternative at the top level', () => {
   assert.deepEqual(braceExpand('{a,}{b,}'), ['ab', 'a', 'b', ''])
   assert.equal(minimatch('', '{a,}'), true)
   assert.equal(minimatch('a', '{a,}'), true)
+  // a leading '{}' stays literal, as brace-expansion treats it
+  assert.deepEqual(braceExpand('{},a}b'), ['{},a}b'])
+  assert.equal(minimatch('{},a}b', '{},a}b'), true)
+  assert.equal(minimatch('ab', '{},a}b'), false)
+  // the empty alternative counts against braceExpandMax, like any other
+  assert.deepEqual(braceExpand('{,a}', { braceExpandMax: 1 }), [''])
 })
