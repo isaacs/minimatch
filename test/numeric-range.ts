@@ -105,6 +105,28 @@ test('the mark is a char that is not in the pattern', () => {
   assert.equal(full.match('150'), true)
 })
 
+test('a range row counts once toward braceExpandMax', () => {
+  // file{0..99} is one row, so a limit of 1 keeps it and a limit
+  // under 1 leaves no patterns, the same as the expanded
+  // file{0..98} at a limit of 0
+  assert.equal(
+    new Minimatch('file{0..99}', { braceExpandMax: 1 }).match('file99'),
+    true,
+  )
+  for (const braceExpandMax of [0, 0.5]) {
+    assert.equal(
+      new Minimatch('file{0..99}', { braceExpandMax }).match('file99'),
+      false,
+      `braceExpandMax ${braceExpandMax}`,
+    )
+    assert.equal(
+      new Minimatch('file{0..98}', { braceExpandMax }).match('file98'),
+      false,
+      `braceExpandMax ${braceExpandMax}`,
+    )
+  }
+})
+
 test('with negation and optimizationLevel 2', () => {
   const neg = new Minimatch('!x/{0..999}')
   assert.equal(neg.match('x/7'), false)
