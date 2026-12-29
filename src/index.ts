@@ -606,6 +606,11 @@ const literal = (pattern: string, noext: boolean): string | undefined => {
   if (!noext && /^[?*+@]\(\)$/.test(pattern)) return pattern
   let lit = ''
   let classDot = false
+  // If one [ is not closed, then no later [ is closed, because the
+  // scan for its ] went to the end of the pattern.
+  let unclosed = false
+  // Set when a search for a ) fails, so no later extglob is closed.
+  let noParen = false
   for (let i = 0; i < pattern.length; i++) {
     const c = pattern.charAt(i)
     if (c === '\\') {
@@ -614,9 +619,10 @@ const literal = (pattern: string, noext: boolean): string | undefined => {
     } else if (c === '*' || c === '?') {
       return undefined
     } else if (c === '[') {
-      const close = classEnd(pattern, i)
+      const close = unclosed ? -1 : classEnd(pattern, i)
       if (close === -1) {
         // not closed, so the [ is a literal
+        unclosed = true
         lit += c
         continue
       }
@@ -635,11 +641,13 @@ const literal = (pattern: string, noext: boolean): string | undefined => {
       i = close
     } else if (
       !noext &&
+      !noParen &&
       '+@!'.includes(c) &&
-      pattern.charAt(i + 1) === '(' &&
-      pattern.includes(')', i + 2)
+      pattern.charAt(i + 1) === '('
     ) {
-      return undefined
+      if (pattern.includes(')', i + 2)) return undefined
+      noParen = true
+      lit += c
     } else {
       lit += c
     }
