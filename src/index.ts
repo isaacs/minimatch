@@ -597,6 +597,9 @@ const classEnd = (pattern: string, start: number) => {
   return -1
 }
 
+// A run of chars that literal() does not have to look at one by one.
+const plainRun = /[^\\*?[+@!]+/y
+
 // If a path portion pattern has no magic, return the string it
 // matches. Otherwise, return undefined. This can report magic for
 // a pattern that is in fact literal (eg, `[]`), but never the
@@ -649,7 +652,11 @@ const literal = (pattern: string, noext: boolean): string | undefined => {
       noParen = true
       lit += c
     } else {
-      lit += c
+      // add a run of chars that have no special meaning in one piece
+      plainRun.lastIndex = i
+      const run = plainRun.exec(pattern)?.[0] ?? c
+      lit += run
+      i += run.length - 1
     }
   }
   // a portion with a class never matches `.` or `..`
