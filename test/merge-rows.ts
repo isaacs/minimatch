@@ -174,3 +174,25 @@ test('merging stops when it takes too many passes', () => {
   assert(!mm.match('x40a/z'))
   assert(!mm.match('z/y0b'))
 })
+
+// a row that is merged after others were dropped in the same pass must
+// get its own prefix ids, or rows that differ twice are merged
+test('merged rows match the same as the brace alternatives', () => {
+  const cases: [f: string, p: string, expect: boolean][] = [
+    ['b/b/a/b', '{*,*/*}/{*/d*,a*/d*,*}/{**/*.md,*/*}/*', false],
+    [
+      'b/b/b/b.md',
+      '{.*,b,*a/*.md}/{*c,b*,!(a),*/b*}/{*.md,**}/!(a)/b*',
+      true,
+    ],
+  ]
+  for (const [f, p, expect] of cases) {
+    const alternatives = minimatch.braceExpand(p)
+    assert.equal(
+      alternatives.some(a => minimatch(f, a)),
+      expect,
+      p,
+    )
+    assert.equal(minimatch(f, p), expect, p)
+  }
+})
