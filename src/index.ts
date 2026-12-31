@@ -1207,7 +1207,7 @@ export class Minimatch {
           }
           this.globParts[first]![k] = glob
           this.set[first]![k] = this.parse(glob) as Matcher
-          rekey(first, k)
+          rekey(keys[first]!.pre, this.globParts[first]!, k)
           for (const i of rest) drop.add(i)
         }
         if (drop.size) {
@@ -1227,12 +1227,14 @@ export class Minimatch {
   // have the same pre[k] and suf[k + 1]. This is linear in the size of
   // the rows, where joining the whole row for every k was quadratic.
   //
-  // `rekey(i, k)` sets the prefix ids of row i again, after its
-  // portion k was merged. The suffix ids of the row from k down are
-  // then out of date, so only use them for the portions after k.
+  // `rekey(pre, parts, k)` sets the prefix ids of a row again, after its
+  // portion k was merged. It takes the row itself, since its index
+  // changes when other rows are dropped. The suffix ids of the row from
+  // k down are then out of date, so only use them for the portions
+  // after k.
   #mergeKeys(): {
     keys: { pre: number[]; suf: number[] }[]
-    rekey: (i: number, k: number) => void
+    rekey: (pre: number[], parts: string[], k: number) => void
   } {
     const partIds = new Map<string, number>()
     const partId = (s: string) => {
@@ -1277,9 +1279,7 @@ export class Minimatch {
         suf[k] = id
       })
     }
-    const rekey = (i: number, k: number) => {
-      const parts = this.globParts[i]!
-      const { pre } = keys[i]!
+    const rekey = (pre: number[], parts: string[], k: number) => {
       for (let j = k; j < parts.length; j++) {
         const m = preIds[j]!
         const key = pre[j]! * P + partId(parts[j]!)
