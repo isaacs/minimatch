@@ -25,6 +25,25 @@ test('a class near an unclosed [ is still a class', () => {
   assert(!new Minimatch('[\\]/[ab]').match('[]/[ab]'))
 })
 
+// GHSA-58cg-cf7x-xrp8: a magic char sends the portion to the Matcher,
+// which made the same scan for each `[` that is not closed.
+test('magic and a run of unclosed [ is not quadratic', () => {
+  for (const p of ['*' + '['.repeat(64000), '?' + '[a'.repeat(32000)]) {
+    const start = performance.now()
+    const mm = new Minimatch(p)
+    const elapsed = performance.now() - start
+    assert(elapsed < 500, `compiled in ${Math.round(elapsed)}ms`)
+    assert(mm.match('x' + p.slice(1)))
+    assert(!mm.match(p.slice(2)))
+  }
+})
+
+test('a posix class name after magic and an unclosed [ is a class', () => {
+  assert(new Minimatch('*[[:alpha:]').match('[a'))
+  assert(!new Minimatch('*[[:alpha:]').match('[b'))
+  assert(!new Minimatch('*[[:alpha:]').match('[[:alpha:]'))
+})
+
 // The search for the `)` of each extglob that is not closed also
 // went to the end of the pattern.
 test('a run of unclosed extglobs is not quadratic', () => {
