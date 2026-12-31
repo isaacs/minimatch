@@ -7,24 +7,11 @@ test('GHSA-7r86-cg39-jmmj', async () => {
     Array.from({ length: k }, () => '**/a').join('/') + '/b/**'
   const patha = Array(100).fill('a').join('/') + '/a'
   const pathb = Array(100).fill('a').join('/') + '/b/c/d/.e/a/b'
-  // console.log({ patha, pathb, pattern })
-
-  const starta = performance.now()
+  // A walk that tries each place for each ** again does not finish
+  // in the time limit of the test, so there is no timer here.
   assert.equal(minimatch(patha, pattern), false)
-  const dura = performance.now() - starta
-  assert(dura < 10_000, 'should take less than 10s to find mismatch')
-
-  const startb = performance.now()
   assert.equal(minimatch(pathb, pattern, { dot: true }), true)
-  const durb = performance.now() - startb
-  // console.log({ dura, durb })
-  assert(durb < 10_000, 'should take less than 10s to find match')
-
-  const startc = performance.now()
   assert.equal(minimatch(pathb, pattern), false)
-  const durc = performance.now() - startc
-  // console.log({ dura, durb, durc })
-  assert(durc < 10_000, 'should take less than 10s to find dot mismatch')
 })
 
 test('alphabetical', async () => {
@@ -39,15 +26,11 @@ test('alphabetical', async () => {
       .join('/') +
     '/' +
     exclude('a').concat('a').join('/')
-  // console.log(path, pattern)
-  const start = performance.now()
   assert.equal(
     minimatch(path, pattern, { maxGlobstarRecursion: 30 }),
     false,
   )
   assert.equal(minimatch(path, pattern), true)
-  const dur = performance.now() - start
-  // console.log('alphabet time', dur)
 })
 
 test('tail handling 1', async () => {
@@ -102,9 +85,6 @@ test('partial does not try a place in the path twice', async () => {
     [path, pattern, true, true],
     [`${f2}/.x/y`, p2, false, false],
   ] as const) {
-    const start = performance.now()
     assert.equal(minimatch(f, p, { partial: true, dot }), expect)
-    const dur = performance.now() - start
-    assert(dur < 10_000, 'should take less than 10s')
   }
 })

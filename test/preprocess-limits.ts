@@ -46,12 +46,34 @@ test('large sets are deduped', () => {
 })
 
 test('literal sets are deduped in linear time', () => {
-  const start = performance.now()
-  const mm = new Minimatch('a/{0..9}{0..9}{0..9}{0..9}{0..9}/b', {
-    optimizationLevel,
+  // CI timing is not reliable, so count the Map and Set calls
+  const counted = [
+    [Map.prototype, 'get'],
+    [Map.prototype, 'set'],
+    [Set.prototype, 'add'],
+    [Set.prototype, 'has'],
+  ] as unknown as [
+    proto: Record<string, (...a: unknown[]) => unknown>,
+    k: string,
+  ][]
+  const orig = counted.map(([proto, k]) => proto[k]!)
+  let calls = 0
+  counted.forEach(([proto, k], i) => {
+    proto[k] = function (this: unknown, ...a) {
+      calls++
+      return orig[i]!.apply(this, a)
+    }
   })
+  let mm: Minimatch
+  try {
+    mm = new Minimatch('a/{0..9}{0..9}{0..9}{0..9}{0..9}/b', {
+      optimizationLevel,
+    })
+  } finally {
+    counted.forEach(([proto, k], i) => (proto[k] = orig[i]!))
+  }
   assert.equal(mm.set.length, 100_000)
-  assert(performance.now() - start < 5000, 'should take less than 5s')
+  assert(calls < 50 * mm.set.length, `${calls} Map and Set calls`)
   // the first phase makes a/./c into a/c
   const dupes = new Minimatch('{a/./c,a/c,b/c}', { optimizationLevel })
   assert.deepEqual(dupes.globParts, [

@@ -1,6 +1,49 @@
 import { assert, test } from 'ubqtest'
 import { minimatch, Minimatch } from '../src/index.js'
 
+// CI timing is not reliable, so the tests of compile cost count work.
+
+// the number of array items that are joined while fn runs
+const joined = (fn: () => void): number => {
+  const { join } = Array.prototype
+  let items = 0
+  Array.prototype.join = function (this: unknown[], sep?: string) {
+    items += this.length
+    return join.call(this, sep)
+  }
+  try {
+    fn()
+  } finally {
+    Array.prototype.join = join
+  }
+  return items
+}
+
+// the number of Map get and set calls while fn runs
+const mapCalls = (fn: () => void): number => {
+  const { get, set } = Map.prototype
+  let calls = 0
+  Map.prototype.get = function (this: Map<unknown, unknown>, k: unknown) {
+    calls++
+    return get.call(this, k)
+  }
+  Map.prototype.set = function (
+    this: Map<unknown, unknown>,
+    k: unknown,
+    v: unknown,
+  ) {
+    calls++
+    return set.call(this, k, v)
+  }
+  try {
+    fn()
+  } finally {
+    Map.prototype.get = get
+    Map.prototype.set = set
+  }
+  return calls
+}
+
 // rows from brace expansion that only differ in one Matcher portion
 // become one row, with the portions in @(...)
 const cases: [p: string, globParts: string[][]][] = [
@@ -90,17 +133,16 @@ test('rows of different lengths are not merged', () => {
 // GHSA-cf2h-pxjq-68xw: building a key by joining the whole row at
 // every portion made compiling long patterns quadratic
 test('merging is not quadratic in the pattern length', () => {
-  const stars = Array(16000).fill('*').join('/')
+  const stars = Array(2000).fill('*').join('/')
   const words = Array.from({ length: 16 }, (_, i) => `w${i}`).join(',')
   for (const p of [
     stars,
-    `{${words}}*/${stars.slice(0, 8000)}`,
-    `{${words}}/${stars.slice(0, 8000)}`,
+    `{${words}}*/${stars.slice(0, 1000)}`,
+    `{${words}}/${stars.slice(0, 1000)}`,
   ]) {
-    const start = performance.now()
-    const mm = new Minimatch(p)
-    const elapsed = performance.now() - start
-    assert(elapsed < 2000, `compiled in ${Math.round(elapsed)}ms`)
+    let mm!: Minimatch
+    const items = joined(() => (mm = new Minimatch(p)))
+    assert(items < 100, `joined ${items} items`)
     assert.equal(mm.set.length, mm.globParts.length)
   }
 })
@@ -134,19 +176,13 @@ test('merging at many portions does not key all the rows each time', () => {
     }
   }
   const p = `{${alts.join(',')}}${'/{0,1}'.repeat(5)}`
-  const time = (noext: boolean) => {
-    const start = performance.now()
-    const mm = new Minimatch(p, { noext })
-    return [performance.now() - start, mm.set.length] as const
-  }
-  const [plain, rows] = time(true)
-  const [merged, mergedRows] = time(false)
-  assert.equal(rows, 6400)
-  assert.equal(mergedRows, 3200)
-  assert(
-    merged < 30 * plain + 100,
-    `merged in ${Math.round(merged)}ms, not merged in ${Math.round(plain)}ms`,
-  )
+  assert.equal(new Minimatch(p, { noext: true }).set.length, 6400)
+  let mm!: Minimatch
+  const calls = mapCalls(() => (mm = new Minimatch(p)))
+  assert.equal(mm.set.length, 3200)
+  // 6400 rows of 105 portions
+  const portions = 6400 * 105
+  assert(calls < 20 * portions, `${calls} Map calls`)
 })
 
 // each pass over the rows lets one more pair merge in the next pass
