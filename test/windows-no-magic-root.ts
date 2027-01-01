@@ -104,3 +104,46 @@ describe('a UNC root with an escape or a large range', () => {
     assert.deepEqual(m.set[0]!.slice(0, 4), ['', '', 'host', 'share (1)'])
   })
 })
+
+describe('non-root // patterns keep nocase and wildcard behavior', () => {
+  const o = { platform: 'win32', nocase: true } as const
+  const cases: [
+    pattern: string,
+    path: string,
+    want: boolean,
+    extra?: { preserveMultipleSlashes?: boolean; nocase?: boolean },
+  ][] = [
+    // //?/ with a non-drive, non-UNC segment is not a UNC root
+    ['//?/foo/bar', '//?/FOO/bar', true],
+    ['//?/foo/bar', '//a/FOO/bar', true],
+    ['//?/foo/bar', '//?/FOO/baz', false],
+    ['//?/pipe/name', '//?/PIPE/NAME', true],
+    // incomplete UNC paths without a share are not UNC roots
+    ['//host', '//HOST', true],
+    ['//host/', '//HOST/', true],
+    ['//?/UNC/host', '//?/UNC/HOST', true],
+    ['//?/UNC/host/', '//?/UNC/HOST/', true],
+    ['//?/UNC/host', '//?/unc/HOST', true],
+    ['//?/UNC/host/**', '//?/unc/host/share/x', true],
+    ['//?/UNC/**', '//?/unc/host/share/x', true],
+    // lowercase //?/unc without host and share still matches itself
+    ['//?/unc', '//?/unc', true, { nocase: false }],
+    ['//?/unc', '//?/UNC', false, { nocase: false }],
+    ['//?/unc/host', '//?/unc/host', true, { nocase: false }],
+    ['//?/unc/**', '//?/unc/host/share/x', true, { nocase: false }],
+    ['//?/unc/host/**', '//?/unc/host/share/x', true, { nocase: false }],
+    // empty host with preserveMultipleSlashes is not a UNC root
+    ['///a/b', '///A/b', true, { preserveMultipleSlashes: true }],
+    ['///a', '///A', true, { preserveMultipleSlashes: true }],
+  ]
+  for (const [pattern, path, want, extra] of cases) {
+    test(`${pattern} ${path}${extra ? ' ' + JSON.stringify(extra) : ''}`, () => {
+      const opts = { ...o, ...extra }
+      assert.equal(minimatch(path, pattern, opts), want)
+      assert.equal(
+        minimatch(path, pattern, { ...opts, windowsNoMagicRoot: false }),
+        want,
+      )
+    })
+  }
+})
