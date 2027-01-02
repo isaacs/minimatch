@@ -105,7 +105,7 @@ describe('a UNC root with an escape or a large range', () => {
   })
 })
 
-describe('non-root // patterns keep nocase and wildcard behavior', () => {
+describe('incomplete // roots keep nocase and wildcard behavior', () => {
   const o = { platform: 'win32', nocase: true } as const
   const cases: [
     pattern: string,
@@ -113,11 +113,6 @@ describe('non-root // patterns keep nocase and wildcard behavior', () => {
     want: boolean,
     extra?: { preserveMultipleSlashes?: boolean; nocase?: boolean },
   ][] = [
-    // //?/ with a non-drive, non-UNC segment is not a UNC root
-    ['//?/foo/bar', '//?/FOO/bar', true],
-    ['//?/foo/bar', '//a/FOO/bar', true],
-    ['//?/foo/bar', '//?/FOO/baz', false],
-    ['//?/pipe/name', '//?/PIPE/NAME', true],
     // incomplete UNC paths without a share are not UNC roots
     ['//host', '//HOST', true],
     ['//host/', '//HOST/', true],
@@ -144,6 +139,21 @@ describe('non-root // patterns keep nocase and wildcard behavior', () => {
         minimatch(path, pattern, { ...opts, windowsNoMagicRoot: false }),
         want,
       )
+    })
+  }
+})
+
+describe('a //?/ device root that is not a drive or UNC', () => {
+  const o = { platform: 'win32', nocase: true } as const
+  for (const dev of [
+    'Volume{b75e2c83-0000-0000-0000-602f00000000}',
+    'x',
+  ]) {
+    test(dev, () => {
+      const m = new Minimatch(`//?/${dev}/Foo/*.txt`, o)
+      assert.deepEqual(m.set[0]!.slice(0, 4), ['', '', '?', dev])
+      assert.equal(m.match(`//?/${dev}/foo/a.TXT`), true)
+      assert.equal(m.match(`//a/${dev}/foo/a.txt`), false)
     })
   }
 })

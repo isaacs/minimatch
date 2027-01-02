@@ -1115,8 +1115,10 @@ export class Minimatch {
         if (
           root.length &&
           !root.includes(undefined) &&
+          // `//host` with no share, and `//?/UNC` with no host and
+          // share, are not roots. Any other `//?/x` is a device root.
           (uncHost(root as string[]) !== -1 ||
-            (root[2] === '?' && isDrive(root[3])))
+            (root[2] === '?' && !!root[3] && !isLongUNC(root[3])))
         ) {
           return [
             ...(root as string[]).map(p => this.#norm(p)),
