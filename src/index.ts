@@ -1187,6 +1187,8 @@ export class Minimatch {
     let budget = 4 * this.set.length
     while (merged && budget > 0) {
       merged = false
+      // a single row cannot be merged with anything
+      if (this.set.length < 2) return
       budget -= this.set.length
       let { keys, rekey } = this.#mergeKeys()
       const len = Math.max(0, ...this.set.map(r => r.length))
