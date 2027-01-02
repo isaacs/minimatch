@@ -1112,7 +1112,14 @@ export class Minimatch {
                   i === 2 && p === '?' ? p : this.#literal(p),
                 )
             : []
-        if (root.length && !root.includes(undefined)) {
+        if (
+          root.length &&
+          !root.includes(undefined) &&
+          // `//host` with no share, and `//?/UNC` with no host and
+          // share, are not roots. Any other `//?/x` is a device root.
+          (uncHost(root as string[]) !== -1 ||
+            (root[2] === '?' && !!root[3] && !isLongUNC(root[3])))
+        ) {
           return [
             ...(root as string[]).map(p => this.#norm(p)),
             ...s.slice(n).map(ss => this.parse(ss)),
@@ -1135,15 +1142,20 @@ export class Minimatch {
     // do not treat the ? in UNC paths as magic
     if (this.isWindows) {
       for (let i = 0; i < this.set.length; i++) {
-        const p = this.set[i]
+        const p = this.set[i]!
+        const g = this.globParts[i]!
         if (
           p[0] === '' &&
           p[1] === '' &&
-          this.globParts[i][2] === '?' &&
-          (isDrive(p[3]) || isLongUNC(this.globParts[i][3]))
+          g[2] === '?' &&
+          (isDrive(p[3]) || isLongUNC(g[3]))
         ) {
-          if (isLongUNC(this.globParts[i][3])) p[3] = 'UNC'
           p[2] = '?'
+          if (isLongUNC(g[3])) {
+            const p3 = p[3]!
+            p[3] = 'UNC'
+            if (uncHost(p) !== 4) p[3] = p3
+          }
         }
       }
     }
