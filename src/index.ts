@@ -509,7 +509,11 @@ export const braceExpand = (
 
   // Thanks to Yeting Li <https://github.com/yetingli> for
   // improving this regexp to avoid a ReDOS vulnerability.
-  if (options.nobrace || !/\{(?:(?!\{).)*\}/s.test(pattern)) {
+  if (
+    options.nobrace ||
+    !pattern.includes('{') ||
+    !/\{(?:(?!\{).)*\}/s.test(pattern)
+  ) {
     // shortcut. no need to expand.
     return [pattern]
   }
@@ -927,14 +931,18 @@ export class Minimatch {
   // the rows whose last portion can be checked against the path's
   #endRows: boolean[] = []
   // brace expansion can make the same portion in many rows, so they
-  // share one Matcher, and the states that it caches
-  #matchers = new Map<string, Matcher>()
+  // share one Matcher, and the states that it caches. Most patterns
+  // have at most one magic portion, so keep the first inline and
+  // allocate the Map only when a second distinct magic portion is seen.
+  #firstMatcherPattern?: string
+  #firstMatcher?: Matcher
+  #matchers?: Map<string, Matcher>
   // parse() returns PENDING in place of a Matcher
   #pending = false
   // the char that marks numeric ranges in globSet, if any
   #rangeMark?: string
   // the GlobstarParts of each pattern row, by start index and partial
-  #globstarParts = new WeakMap<ParseReturn[], GlobstarParts[]>()
+  #globstarParts?: WeakMap<ParseReturn[], GlobstarParts[]>
 
   constructor(pattern: string, options: MinimatchOptions = {}) {
     assertValidPattern(pattern)
@@ -1082,7 +1090,8 @@ export class Minimatch {
     this.parseNegate()
 
     // step 2: expand braces
-    this.globSet = [...new Set(this.#expandBraces())]
+    const expanded = this.#expandBraces()
+    this.globSet = expanded.length > 1 ? [...new Set(expanded)] : expanded
 
     // step 3: now we have a set, so turn each one into a series of
     // path-portion matching patterns.
@@ -1097,7 +1106,10 @@ export class Minimatch {
     this.globParts = this.preprocess(rawGlobParts)
 
     // glob --> Matchers
-    this.#pending = true
+    // Defer Matcher creation only when mergeRows() can run (more than
+    // one row and extglobs enabled).
+    const canMerge = !options.noext && this.globParts.length > 1
+    this.#pending = canMerge
     let set = this.globParts.map((s, _, __) => {
       if (this.isWindows && this.windowsNoMagicRoot) {
         // check if it's a drive or unc path. The root of a long UNC
@@ -1160,17 +1172,19 @@ export class Minimatch {
       }
     }
 
-    // with noext, `@(...)` would be literal
-    if (!options.noext) this.mergeRows()
-
-    this.#pending = false
-    this.set.forEach((row, i) => {
-      for (let k = 0; k < row.length; k++) {
-        if (row[k] === PENDING) {
-          row[k] = this.parse(this.globParts[i]![k]!) as Matcher
+    // with noext or a single row, rows cannot be merged
+    if (canMerge) {
+      this.mergeRows()
+      this.#pending = false
+      for (let i = 0; i < this.set.length; i++) {
+        const row = this.set[i]!
+        for (let k = 0; k < row.length; k++) {
+          if (row[k] === PENDING) {
+            row[k] = this.parse(this.globParts[i]![k]!) as Matcher
+          }
         }
       }
-    })
+    }
   }
 
   // Merge rows that only differ in one portion, where each of them
@@ -1185,8 +1199,6 @@ export class Minimatch {
     let budget = 4 * this.set.length
     while (merged && budget > 0) {
       merged = false
-      // a single row cannot be merged with anything
-      if (this.set.length < 2) return
       budget -= this.set.length
       let { keys, rekey } = this.#mergeKeys()
       const len = Math.max(0, ...this.set.map(r => r.length))
@@ -2100,10 +2112,11 @@ export class Minimatch {
     partial: boolean,
     patternIndex: number,
   ): GlobstarParts {
-    let byStart = this.#globstarParts.get(pattern)
+    const cache = (this.#globstarParts ??= new WeakMap())
+    let byStart = cache.get(pattern)
     if (!byStart) {
       byStart = []
-      this.#globstarParts.set(pattern, byStart)
+      cache.set(pattern, byStart)
     }
     const key = patternIndex * 2 + (partial ? 1 : 0)
     const found = byStart[key]
@@ -2332,7 +2345,13 @@ export class Minimatch {
   // be inside a [...] class, expand all of them instead.
   #expandBraces(): string[] {
     const { pattern } = this
-    if (this.options.nobrace) return this.braceExpand()
+    if (
+      this.options.nobrace ||
+      !pattern.includes('{') ||
+      !pattern.includes('..')
+    ) {
+      return this.braceExpand()
+    }
     let code = 0xe000
     while (pattern.includes(String.fromCharCode(code))) {
       if (++code > 0xf8ff) return this.braceExpand()
@@ -2412,7 +2431,8 @@ export class Minimatch {
     }
 
     if (this.#pending) return PENDING
-    let m = this.#matchers.get(pattern)
+    if (this.#firstMatcherPattern === pattern) return this.#firstMatcher!
+    let m = this.#matchers?.get(pattern)
     if (!m) {
       if (!noext) assertValidExtglobs(pattern)
       m = new Matcher(pattern, {
@@ -2422,7 +2442,12 @@ export class Minimatch {
         normalize,
         ...(this.#rangeMark && { rangeMark: this.#rangeMark }),
       })
-      this.#matchers.set(pattern, m)
+      if (this.#firstMatcher === undefined) {
+        this.#firstMatcherPattern = pattern
+        this.#firstMatcher = m
+      } else {
+        ;(this.#matchers ??= new Map()).set(pattern, m)
+      }
     }
     return m
   }
